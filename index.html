@@ -5,588 +5,797 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NomNom</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#FFB800" />
+  <meta name="theme-color" content="#FBF1E3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NomNom" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23FFF0D1'/><text x='50%' y='58%' font-size='55' text-anchor='middle' dominant-baseline='middle'>🛍️</text></svg>" />
   <style>
     :root {
-      --bg: #FFF9EC;
+      --bg: #FBF1E3;
       --card: #FFFFFF;
-      --yellow: #FFC107;
-      --yellow-dark: #E0A800;
-      --text: #222222;
-      --muted: #6F6F6F;
-      --border: #EFE5CE;
-      --green: #2ECC71;
-      --red: #E74C3C;
+      --ink: #221814;
+      --muted: #6C5F57;
+      --accent: #F0522A;
+      --accent-dark: #C93E1B;
+      --yellow: #F7C948;
+      --mint: #D7F0DC;
+      --sky: #D5ECFA;
+      --lavender: #E6DDF8;
+      --rose: #FAD8DC;
+      --peach: #FCE4C4;
+      --shadow: 0 4px 0 var(--ink);
+      --shadow-sm: 0 3px 0 var(--ink);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      padding-bottom: 96px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 100px;
     }
-    header {
-      background: var(--yellow);
-      padding: 16px 18px 14px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      position: sticky;
-      top: 0;
-      z-index: 10;
+    .app-shell {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill {
-      background: #fff;
-      padding: 6px 12px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-      border: none;
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: #FFF8EE;
+      box-shadow: var(--shadow-sm);
+      font-size: 22px;
+      font-weight: 900;
       cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
     }
-    .progress-wrap {
-      margin-top: 10px;
-      background: rgba(255,255,255,0.65);
+    .back-btn:active { transform: translateY(3px); box-shadow: none; }
+    .progress-outer {
+      flex: 1;
+      height: 18px;
       border-radius: 99px;
-      height: 8px;
+      border: 3px solid var(--ink);
+      background: #FFFFFF;
       overflow: hidden;
     }
-    .progress-bar { height: 100%; background: var(--text); width: 20%; transition: width 0.3s ease; }
+    .progress-inner {
+      height: 100%;
+      width: 12.5%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.03;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .counter-pill {
+      border: 2.5px solid var(--ink);
+      background: var(--yellow);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+    .subtitle {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
 
-    main { padding: 16px; max-width: 560px; margin: 0 auto; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-    h2 { margin: 4px 0 6px; font-size: 22px; font-weight: 800; }
-    .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.4; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
-    .counter-row {
+    .tile {
+      position: relative;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease;
+    }
+    .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .tile.selected {
+      background: #FFF1E8;
+      border-color: var(--accent);
+      box-shadow: 0 3px 0 var(--accent);
+    }
+    .tile.center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .badge-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .tile-title { font-weight: 900; font-size: 15px; line-height: 1.15; }
+
+    .check-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: none;
+      place-items: center;
+    }
+    .tile.selected .check-badge { display: grid; }
+
+    .card-box {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .people-hero {
+      text-align: center;
+      margin: 8px 0 16px;
+    }
+    .big-num {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      text-shadow: 0 3px 0 var(--ink);
+    }
+    .ty-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 99px;
+      padding: 2px 12px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .avatar-strip {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 12px 0 4px;
+      flex-wrap: wrap;
+    }
+    .step-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 0;
-      border-bottom: 1px solid var(--border);
     }
-    .counter-row:last-child { border-bottom: none; }
-    .counter-label { font-size: 16px; font-weight: 700; }
-    .counter-ctrl { display: flex; align-items: center; gap: 14px; }
-    .circle-btn {
-      width: 38px;
-      height: 38px;
+    .step-row + .step-row { border-top: 2px solid #EFE3D3; }
+    .step-controls { display: flex; align-items: center; gap: 10px; }
+    .round-btn {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      border: none;
-      background: var(--yellow);
-      font-size: 20px;
-      font-weight: 800;
+      border: 2.5px solid var(--ink);
+      background: var(--accent);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
       cursor: pointer;
     }
-    .counter-val { font-size: 20px; font-weight: 800; min-width: 24px; text-align: center; }
+    .round-btn.minus { background: #FFF8EE; color: var(--ink); }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .choice-card {
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 15px 10px;
+    .plate-btn {
+      border: none;
+      background: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .plate-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: #FFF8EE;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      position: relative;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .plate-btn.active .plate-circle { background: var(--yellow); }
+    .plate-plus {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+    .plate-btn.active .plate-plus { background: var(--accent); color: #fff; content: "✓"; }
+
+    .search-box {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .budget-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .budget-tab {
+      border: 2.5px solid var(--ink);
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 6px;
       text-align: center;
       font-weight: 800;
-      font-size: 15px;
-      background: #fff;
-      cursor: pointer;
-      user-select: none;
-    }
-    .choice-card.selected { border-color: var(--yellow-dark); background: #FFF7DF; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip {
-      border: 2px solid var(--border);
-      background: #fff;
-      padding: 9px 13px;
-      border-radius: 99px;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
     }
-    .chip.selected { border-color: var(--red); background: #FFECEA; color: #A8281C; }
+    .budget-tab.active { background: var(--accent); color: #fff; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 10px; }
 
-    input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      font-size: 16px;
-      font-family: inherit;
-    }
-
-    .nav-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .btn {
-      border: none;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      flex: 1;
-    }
-    .btn-primary { background: var(--yellow); color: var(--text); }
-    .btn-secondary { background: #EFE5CE; color: var(--text); flex: 0.45; }
-    .btn-dark { background: var(--text); color: #fff; }
-    .btn-small { padding: 8px 12px; font-size: 13px; border-radius: 10px; flex: none; }
-
-    .meal-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .meal-day { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .meal-name { font-size: 16px; font-weight: 800; margin: 2px 0 4px; }
-    .meal-meta { font-size: 13px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .price-badge { background: #FFF3CC; color: #8A6100; padding: 2px 8px; border-radius: 8px; font-weight: 800; }
-
-    .budget-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: #E9F9EF;
-      border: 1.5px solid #B7EBC9;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .budget-banner.over { background: #FFECEA; border-color: #F7C0B9; color: #A8281C; }
-
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .list-item:last-child { border-bottom: none; }
-    .list-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
-    .checkbox {
-      width: 22px; height: 22px; border-radius: 7px; border: 2px solid #CCC;
-      display: flex; align-items: center; justify-content: center; font-size: 14px; background: #fff;
-    }
-    .list-item.checked .checkbox { background: var(--green); border-color: var(--green); color: #fff; }
-    .list-item.checked .item-name { text-decoration: line-through; color: var(--muted); }
-
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #fff; border-top: 1.5px solid var(--border);
-      display: none; justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    .cta-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 78%, rgba(251,241,227,0));
       z-index: 20;
     }
-    nav.bottom-nav.visible { display: flex; }
-    .nav-btn {
-      background: none; border: none; display: flex; flex-direction: column; align-items: center;
-      gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 12px;
+    .cta-btn {
+      display: block;
+      width: 100%;
+      max-width: 428px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      border-radius: 999px;
+      border: 3px solid var(--ink);
+      background: var(--accent);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: var(--shadow);
+      cursor: pointer;
     }
-    .nav-btn.active { color: var(--text); }
-    .nav-icon { font-size: 20px; }
+    .cta-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+    .loading-ring {
+      width: 170px;
+      height: 170px;
+      margin: 24px auto;
+      border-radius: 50%;
+      border: 4px dashed var(--ink);
+      background: #FDE5C8;
+      display: grid;
+      place-items: center;
+      font-size: 66px;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 4px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .check-row + .check-row { border-top: 2px solid #EFE3D3; }
+    .dot-ok {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2.5px solid var(--ink); background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 15px;
+    }
+    .meal-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .swap-btn {
+      border: 2.5px solid var(--ink);
+      background: var(--yellow);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 2px solid #EFE3D3; font-weight: 700; }
+    .shop-item.done span:first-child { text-decoration: line-through; opacity: 0.5; }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <div class="topbar" id="topbar">
+      <button class="back-btn" id="backBtn" onclick="prevStep()">←</button>
+      <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+    </div>
 
-<header>
-  <div class="header-top">
-    <h1>🛍️ NomNom</h1>
-    <button class="pill" id="headerPill" onclick="openWizard()">Krok 1 / 4</button>
-  </div>
-  <div class="progress-wrap">
-    <div class="progress-bar" id="progressBar"></div>
-  </div>
-</header>
-
-<main>
-  <!-- KROK 1: Lidé a dny -->
-  <section id="step-1" class="screen active">
-    <h2>Pro kolik lidí vaříš?</h2>
-    <p class="sub">Nastav si základ a podle toho spočítáme množství i cenu nákupu.</p>
-    <div class="card">
-      <div class="counter-row">
-        <span class="counter-label">👥 Počet lidí</span>
-        <div class="counter-ctrl">
-          <button class="circle-btn" onclick="changeNum('people', -1, 1, 8)">−</button>
-          <span class="counter-val" id="val-people">2</span>
-          <button class="circle-btn" onclick="changeNum('people', 1, 1, 8)">+</button>
-        </div>
+    <!-- 1. Chutě -->
+    <section class="screen active" id="s-1">
+      <div class="title-row">
+        <h1>na co máš<br>chuť?</h1>
+        <div class="counter-pill" id="cravingCount">0/3</div>
       </div>
-      <div class="counter-row">
-        <span class="counter-label">📅 Na kolik dní</span>
-        <div class="counter-ctrl">
-          <button class="circle-btn" onclick="changeNum('days', -1, 1, 7)">−</button>
-          <span class="counter-val" id="val-days">5</span>
-          <button class="circle-btn" onclick="changeNum('days', 1, 1, 7)">+</button>
-        </div>
+      <p class="subtitle">na tento týden vyber nejvýše 3</p>
+      <div class="grid-2" id="cravingsGrid"></div>
+    </section>
+
+    <!-- 2. Omezení -->
+    <section class="screen" id="s-2">
+      <h1>máš stravovací<br>omezení?</h1>
+      <p class="subtitle">vyber stravovací omezení a alergie. před vařením vždy zkontroluj suroviny a etikety.</p>
+      <div class="card-box" style="text-align:center; font-size:36px; padding:12px;">🍗 🐟 🍳 🍞 🥛 🥦</div>
+      <div class="grid-3" id="dietGrid"></div>
+    </section>
+
+    <!-- 3. Počet lidí -->
+    <section class="screen" id="s-3">
+      <h1>pro kolik lidí vaříš?</h1>
+      <p class="subtitle">zadej, kolik vás bude jíst, porce a náklady se přizpůsobí</p>
+      <div class="people-hero">
+        <div class="big-num" id="portionsNum">2</div>
+        <div style="font-weight:900; margin-top:4px;">porcí</div>
+        <div class="ty-pill">ty</div>
+        <div class="avatar-strip" id="avatarsStrip"></div>
       </div>
-    </div>
-    <div class="nav-actions">
-      <button class="btn btn-primary" onclick="goStep(2)">Pokračovat →</button>
-    </div>
-  </section>
-
-  <!-- KROK 2: Obchody -->
-  <section id="step-2" class="screen">
-    <h2>Kde nakupuješ?</h2>
-    <p class="sub">Vyber jeden nebo víc obchodů, kam nejčastěji chodíš.</p>
-    <div class="grid-2" id="storesGrid"></div>
-    <div class="nav-actions">
-      <button class="btn btn-secondary" onclick="goStep(1)">← Zpět</button>
-      <button class="btn btn-primary" onclick="goStep(3)">Pokračovat →</button>
-    </div>
-  </section>
-
-  <!-- KROK 3: Co nejím / alergie -->
-  <section id="step-3" class="screen">
-    <h2>Co nejíš nebo alergie?</h2>
-    <p class="sub">Tohle automaticky vyřadíme z návrhů jídelníčku.</p>
-    <div class="card">
-      <div class="chips" id="allergyChips"></div>
-      <label style="font-size:13px; color:var(--muted); font-weight:700; display:block; margin-bottom:6px;">
-        Další suroviny, které nechceš (oddělené čárkou)
-      </label>
-      <input type="text" id="customExclude" placeholder="např. cibule, brokolice, rajčata" />
-    </div>
-    <div class="nav-actions">
-      <button class="btn btn-secondary" onclick="goStep(2)">← Zpět</button>
-      <button class="btn btn-primary" onclick="goStep(4)">Pokračovat →</button>
-    </div>
-  </section>
-
-  <!-- KROK 4: Rozpočet -->
-  <section id="step-4" class="screen">
-    <h2>Týdenní rozpočet</h2>
-    <p class="sub">Kolik maximálně chceš utratit za vybraná jídla?</p>
-    <div class="card">
-      <input type="number" id="budgetInput" value="1500" />
-      <div class="chips" style="margin-top:10px; margin-bottom:0;">
-        <button class="chip" onclick="setQuickBudget(1000)">1 000 Kč</button>
-        <button class="chip" onclick="setQuickBudget(1500)">1 500 Kč</button>
-        <button class="chip" onclick="setQuickBudget(2000)">2 000 Kč</button>
-        <button class="chip" onclick="setQuickBudget(2500)">2 500 Kč</button>
-      </div>
-    </div>
-    <div class="nav-actions">
-      <button class="btn btn-secondary" onclick="goStep(3)">← Zpět</button>
-      <button class="btn btn-primary" onclick="finishWizard()">✨ Navrhnout týden</button>
-    </div>
-  </section>
-
-  <!-- VÝSLEDEK: Jídelníček -->
-  <section id="app-plan" class="screen">
-    <div class="header-top" style="margin-bottom:8px;">
-      <h2 style="margin:0;">Tvůj plán</h2>
-      <button class="btn btn-primary btn-small" onclick="generatePlan()">🎲 Nový návrh</button>
-    </div>
-    <div class="budget-banner" id="budgetBanner"></div>
-    <div id="planContainer"></div>
-  </section>
-
-  <!-- VÝSLEDEK: Nákupní seznam -->
-  <section id="app-list" class="screen">
-    <h2>Nákupní seznam</h2>
-    <p class="sub" id="listSubtitle"></p>
-    <div class="card" id="shoppingListContainer"></div>
-    <button class="btn btn-dark" style="width:100%;" onclick="resetChecked()">Zrušit odškrtnutí</button>
-  </section>
-
-  <!-- VÝSLEDEK: Nastavení -->
-  <section id="app-settings" class="screen">
-    <h2>Nastavení plánu</h2>
-    <div class="card" id="settingsSummary"></div>
-    <button class="btn btn-primary" style="width:100%;" onclick="openWizard()">↺ Upravit zadání průvodcem</button>
-  </section>
-</main>
-
-<nav class="bottom-nav" id="bottomNav">
-  <button class="nav-btn active" onclick="switchAppTab('plan', this)">
-    <span class="nav-icon">🍽️</span><span>Jídelníček</span>
-  </button>
-  <button class="nav-btn" onclick="switchAppTab('list', this)">
-    <span class="nav-icon">🛒</span><span>Nákup</span>
-  </button>
-  <button class="nav-btn" onclick="switchAppTab('settings', this)">
-    <span class="nav-icon">⚙️</span><span>Zadání</span>
-  </button>
-</nav>
-
-<script>
-  const ALL_STORES = ["Albert", "Lidl", "Kaufland", "Penny"];
-  const ALLERGY_OPTIONS = [
-    { id: "maso", label: "🚫 Bez masa" },
-    { id: "laktoza", label: "🥛 Bez laktózy" },
-    { id: "lepek", label: "🌾 Bez lepku" },
-    { id: "houby", label: "🍄 Bez hub" },
-    { id: "ryby", label: "🐟 Bez ryb" },
-    { id: "orechy", label: "🥜 Bez ořechů" },
-    { id: "palive", label: "🌶️ Bez pálivého" }
-  ];
-
-  // 20 receptů (tags = co jídlo OBSAHUJE, abychom ho mohli filtrovat)
-  const RECIPES = [
-    { id: 1, name: "Wrap s kuřetem a salátem", price: 57, tags: ["maso", "lepek", "laktoza"], ings: ["tortilly", "kuřecí prsa", "ledový salát", "rajčata", "bílý jogurt"] },
-    { id: 2, name: "Krémové rizoto s houbami", price: 48, tags: ["houby", "laktoza"], ings: ["rýže arborio", "žampiony", "cibule", "parmazán", "máslo"] },
-    { id: 3, name: "Špagety aglio olio", price: 32, tags: ["lepek", "palive"], ings: ["špagety", "česnek", "olivový olej", "chilli", "petržel"] },
-    { id: 4, name: "Pečené brambory s tvarohem", price: 39, tags: ["laktoza"], ings: ["brambory", "tvaroh", "pažitka", "česnek", "máslo"] },
-    { id: 5, name: "Kuřecí kari s rýží", price: 64, tags: ["maso", "palive"], ings: ["kuřecí prsa", "rýže", "kokosové mléko", "kari koření", "cibule"] },
-    { id: 6, name: "Těstoviny s rajčatovou omáčkou", price: 38, tags: ["lepek"], ings: ["těstoviny", "krájená rajčata", "česnek", "bazalka", "olivový olej"] },
-    { id: 7, name: "Čočková polévka s pečivem", price: 34, tags: ["lepek"], ings: ["čočka", "mrkev", "cibule", "česnek", "chléb"] },
-    { id: 8, name: "Losos s batáty a salátem", price: 95, tags: ["ryby"], ings: ["losos", "batáty", "polníček", "citron", "olivový olej"] },
-    { id: 9, name: "Gnocchi se špenátem a smetanou", price: 49, tags: ["lepek", "laktoza"], ings: ["gnocchi", "špenát", "smetana na vaření", "česnek", "sýr"] },
-    { id: 10, name: "Quesadilla s fazolemi a kukuřicí", price: 46, tags: ["lepek", "laktoza"], ings: ["tortilly", "červené fazole", "kukuřice", "strouhaný sýr", "rajčata"] },
-    { id: 11, name: "Kuřecí nudličky se zeleninou a rýží", price: 62, tags: ["maso"], ings: ["kuřecí prsa", "rýže", "paprika", "mrkev", "sójová omáčka"] },
-    { id: 12, name: "Tofu stir-fry s brokolicí", price: 54, tags: [], ings: ["tofu", "brokolice", "rýže", "sójová omáčka", "česnek"] },
-    { id: 13, name: "Cuketové placičky s bramborem", price: 41, tags: ["lepek"], ings: ["cuketa", "vejce", "mouka", "česnek", "brambory"] },
-    { id: 14, name: "Chilli con carne s rýží", price: 58, tags: ["maso", "palive"], ings: ["mleté hovězí", "fazole", "rajčatový protlak", "rýže", "chilli"] },
-    { id: 15, name: "Těstoviny s bazalkovým pestem", price: 45, tags: ["lepek", "orechy", "laktoza"], ings: ["těstoviny", "bazalkové pesto", "parmazán", "cherry rajčata"] },
-    { id: 16, name: "Tuňákový salát s vejcem", price: 52, tags: ["ryby"], ings: ["tuňák v konzervě", "vejce", "okurka", "rajčata", "ledový salát"] },
-    { id: 17, name: "Dýňová polévka s dýňovými semínky", price: 36, tags: ["laktoza"], ings: ["dýně hokaido", "cibule", "smetana", "česnek", "dýňová semínka"] },
-    { id: 18, name: "Vepřové na paprice s těstovinami", price: 60, tags: ["maso", "lepek", "laktoza"], ings: ["vepřové maso", "sladká paprika", "smetana", "cibule", "těstoviny"] },
-    { id: 19, name: "Bramborový guláš", price: 37, tags: [], ings: ["brambory", "cibule", "sladká paprika", "česnek", "majoránka"] },
-    { id: 20, name: "Zeleninové kari s cizrnou", price: 47, tags: ["palive"], ings: ["cizrna", "kokosové mléko", "mrkev", "rýže", "kari koření"] }
-  ];
-
-  const DAYS = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"];
-
-  let state = JSON.parse(localStorage.getItem("nomnom_wizard_state")) || {
-    setupDone: false,
-    people: 2,
-    days: 5,
-    stores: ["Lidl", "Albert"],
-    allergies: [],
-    customExclude: "",
-    budget: 1500,
-    planIds: [],
-    checkedItems: {}
-  };
-
-  function save() {
-    localStorage.setItem("nomnom_wizard_state", JSON.stringify(state));
-  }
-
-  function showScreen(id) {
-    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-  }
-
-  function goStep(step) {
-    showScreen("step-" + step);
-    document.getElementById("bottomNav").classList.remove("visible");
-    document.getElementById("headerPill").textContent = `Krok ${step} / 4`;
-    document.getElementById("progressBar").style.width = (step * 25) + "%";
-    if (step === 2) renderStores();
-    if (step === 3) renderAllergies();
-    if (step === 4) document.getElementById("budgetInput").value = state.budget;
-  }
-
-  function openWizard() {
-    document.getElementById("val-people").textContent = state.people;
-    document.getElementById("val-days").textContent = state.days;
-    document.getElementById("customExclude").value = state.customExclude;
-    goStep(1);
-  }
-
-  function changeNum(field, delta, min, max) {
-    state[field] = Math.min(max, Math.max(min, state[field] + delta));
-    document.getElementById("val-" + field).textContent = state[field];
-    save();
-  }
-
-  function renderStores() {
-    document.getElementById("storesGrid").innerHTML = ALL_STORES.map(s => {
-      const sel = state.stores.includes(s);
-      return `<div class="choice-card ${sel ? "selected" : ""}" onclick="toggleStore('${s}')">${sel ? "✅ " : ""}${s}</div>`;
-    }).join("");
-  }
-  function toggleStore(s) {
-    const i = state.stores.indexOf(s);
-    if (i === -1) state.stores.push(s);
-    else if (state.stores.length > 1) state.stores.splice(i, 1);
-    save();
-    renderStores();
-  }
-
-  function renderAllergies() {
-    document.getElementById("allergyChips").innerHTML = ALLERGY_OPTIONS.map(a => {
-      const sel = state.allergies.includes(a.id);
-      return `<button class="chip ${sel ? "selected" : ""}" onclick="toggleAllergy('${a.id}')">${a.label}</button>`;
-    }).join("");
-  }
-  function toggleAllergy(id) {
-    const i = state.allergies.indexOf(id);
-    if (i === -1) state.allergies.push(id);
-    else state.allergies.splice(i, 1);
-    save();
-    renderAllergies();
-  }
-
-  function setQuickBudget(val) {
-    document.getElementById("budgetInput").value = val;
-    state.budget = val;
-    save();
-  }
-
-  function getEligibleRecipes() {
-    const excludes = state.customExclude
-      .toLowerCase()
-      .split(",")
-      .map(s => s.trim())
-      .filter(Boolean);
-
-    return RECIPES.filter(r => {
-      for (const a of state.allergies) {
-        if (r.tags.includes(a)) return false;
-      }
-      const text = (r.name + " " + r.ings.join(" ")).toLowerCase();
-      for (const ex of excludes) {
-        if (text.includes(ex)) return false;
-      }
-      return true;
-    });
-  }
-
-  function finishWizard() {
-    state.customExclude = document.getElementById("customExclude").value.trim();
-    state.budget = Number(document.getElementById("budgetInput").value) || 1500;
-    state.setupDone = true;
-    generatePlan();
-    openApp();
-  }
-
-  function generatePlan() {
-    const pool = [...getEligibleRecipes()];
-    const shuffled = pool.sort(() => Math.random() - 0.5);
-    const chosen = shuffled.slice(0, state.days);
-    state.planIds = chosen.map(r => r.id);
-    state.checkedItems = {};
-    save();
-    renderPlan();
-  }
-
-  function swapMeal(index) {
-    const pool = getEligibleRecipes().filter(r => !state.planIds.includes(r.id));
-    if (pool.length === 0) return alert("Žádné další vhodné jídlo podle tvých filtrů.");
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    state.planIds[index] = next.id;
-    save();
-    renderPlan();
-  }
-
-  function openApp() {
-    document.getElementById("bottomNav").classList.add("visible");
-    document.getElementById("headerPill").textContent = "↺ Upravit";
-    document.getElementById("progressBar").style.width = "100%";
-    switchAppTab("plan", document.querySelectorAll(".nav-btn")[0]);
-  }
-
-  function switchAppTab(tab, btn) {
-    showScreen("app-" + tab);
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    if (tab === "plan") renderPlan();
-    if (tab === "list") renderList();
-    if (tab === "settings") renderSettings();
-  }
-
-  function renderPlan() {
-    const meals = state.planIds.map(id => RECIPES.find(r => r.id === id)).filter(Boolean);
-    const total = meals.reduce((sum, m) => sum + m.price * state.people, 0);
-    const diff = state.budget - total;
-    const banner = document.getElementById("budgetBanner");
-    banner.classList.toggle("over", diff < 0);
-    banner.innerHTML = `
-      <span>Odhad: ${total.toLocaleString("cs-CZ")} / ${state.budget.toLocaleString("cs-CZ")} Kč</span>
-      <span>${diff >= 0 ? `Zbývá ${diff} Kč` : `Přes limit o ${Math.abs(diff)} Kč`}</span>
-    `;
-
-    const el = document.getElementById("planContainer");
-    if (meals.length === 0) {
-      el.innerHTML = `<div class="card">Pro zadané filtry se nenašlo žádné jídlo. Klikni vpravo nahoře na „Upravit“ a povol víc surovin.</div>`;
-      return;
-    }
-    el.innerHTML = meals.map((m, i) => `
-      <div class="card meal-card">
-        <div>
-          <div class="meal-day">${DAYS[i] || "Den " + (i + 1)}</div>
-          <div class="meal-name">${m.name}</div>
-          <div class="meal-meta">
-            <span class="price-badge">${m.price} Kč / porce</span>
-            <span>${state.people} porce = ${m.price * state.people} Kč</span>
+      <div class="card-box">
+        <div class="step-row">
+          <div><div style="font-weight:900; font-size:18px;">partneři</div><div style="color:var(--muted); font-size:13px;">max 3</div></div>
+          <div class="step-controls">
+            <button class="round-btn minus" onclick="adjPeople('partners', -1, 0, 3)">−</button>
+            <strong style="font-size:20px; min-width:22px; text-align:center;" id="partnersVal">1</strong>
+            <button class="round-btn" onclick="adjPeople('partners', 1, 0, 3)">+</button>
           </div>
         </div>
-        <button class="btn btn-secondary btn-small" onclick="swapMeal(${i})">🔄</button>
+        <div class="step-row">
+          <div><div style="font-weight:900; font-size:18px;">děti</div><div style="color:var(--muted); font-size:13px;">max 10</div></div>
+          <div class="step-controls">
+            <button class="round-btn minus" onclick="adjPeople('kids', -1, 0, 10)">−</button>
+            <strong style="font-size:20px; min-width:22px; text-align:center;" id="kidsVal">0</strong>
+            <button class="round-btn" onclick="adjPeople('kids', 1, 0, 10)">+</button>
+          </div>
+        </div>
       </div>
-    `).join("");
-  }
+    </section>
 
-  function renderList() {
-    document.getElementById("listSubtitle").textContent = `Obchody: ${state.stores.join(", ")} • Pro ${state.people} lidí na ${state.days} dní`;
-    const map = {};
-    state.planIds.map(id => RECIPES.find(r => r.id === id)).filter(Boolean).forEach(m => {
-      m.ings.forEach(ing => {
-        const k = ing.toLowerCase();
-        map[k] = (map[k] || 0) + 1;
+    <!-- 4. Dny večeří -->
+    <section class="screen" id="s-4">
+      <h1>na které dny<br>chceš večeře?</h1>
+      <p class="subtitle">klepni na talíř a přidej večeři na daný den</p>
+      <div class="people-hero" style="margin-bottom:10px;">
+        <div class="big-num" id="cookDaysNum">5</div>
+        <div style="font-weight:800; margin-top:4px;">dní vaření tento týden</div>
+      </div>
+      <div class="card-box">
+        <div class="grid-3" style="gap:14px;" id="platesGrid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Obchody -->
+    <section class="screen" id="s-5">
+      <h1>kde nakupuješ?</h1>
+      <p class="subtitle" style="color:var(--accent); font-weight:800;">obchody ve tvé zemi</p>
+      <div class="grid-2" id="storesGrid"></div>
+    </section>
+
+    <!-- 6. Dny nákupu -->
+    <section class="screen" id="s-6">
+      <h1>kdy nakupuješ?</h1>
+      <p class="subtitle">označ dny nákupu, můžeš jich vybrat víc</p>
+      <div class="people-hero" style="margin-bottom:10px;">
+        <div class="big-num" id="shopDaysNum">2</div>
+        <div style="font-weight:800; margin-top:4px;">nákupy za týden</div>
+      </div>
+      <div class="grid-3" style="gap:10px;" id="shopDaysGrid"></div>
+      <div class="card-box" style="margin-top:14px; text-align:center;">
+        <div style="font-size:44px;">🛍️</div>
+        <div style="font-weight:900; font-size:20px;">chceš upozornění?</div>
+        <div style="color:var(--muted); font-size:14px; margin:4px 0 12px;">dáme ti vědět, až bude seznam hotový</div>
+        <button class="cta-btn" style="font-size:17px; padding:12px;" id="notifyBtn" onclick="toggleNotify()">ano, připomeň mi to</button>
+      </div>
+    </section>
+
+    <!-- 7. Co vynechat -->
+    <section class="screen" id="s-7">
+      <h1>je něco, co<br>raději vynecháš?</h1>
+      <p class="subtitle">tvůj výběr použijeme při filtrování receptů. vždy zkontroluj suroviny.</p>
+      <input class="search-box" id="excludeSearch" placeholder="🔍 hledat ve všech surovinách..." oninput="renderExclude()" />
+      <div style="font-weight:900; color:var(--accent); margin-bottom:10px;">často vynechávané</div>
+      <div class="grid-3" id="excludeGrid"></div>
+    </section>
+
+    <!-- 8. Rozpočet + kuchyně -->
+    <section class="screen" id="s-8">
+      <h1>zadej svůj rozpočet<span style="color:var(--accent);">.</span></h1>
+      <p class="subtitle">při plánování zohledníme tvůj rozpočet</p>
+      <div class="people-hero" style="margin-bottom:8px;">
+        <div class="big-num" id="budgetBig">2 000 Kč</div>
+        <div style="color:var(--muted); font-weight:700; margin-top:4px;" id="budgetSub">tento týden 5 dní vaření</div>
+      </div>
+      <div class="budget-tabs">
+        <button class="budget-tab active" id="bt-week" onclick="setBudgetMode('week')">za týden<br><span id="bWeek">2 000 Kč</span></button>
+        <button class="budget-tab" id="bt-person" onclick="setBudgetMode('person')">na osobu<br><span id="bPerson">1 000 Kč</span></button>
+        <button class="budget-tab" id="bt-portion" onclick="setBudgetMode('portion')">na porci<br><span id="bPortion">200 Kč</span></button>
+      </div>
+      <div class="card-box">
+        <div style="text-align:center; font-size:48px; margin-bottom:8px;">🛍️</div>
+        <input type="range" id="budgetSlider" min="500" max="5000" step="100" value="2000" oninput="onBudgetSlider(this.value)" />
+        <div style="display:flex; justify-content:space-between; font-weight:900; font-size:14px; margin-top:6px;">
+          <span>500 Kč</span><span>5 000 Kč+</span>
+        </div>
+      </div>
+      <div style="font-weight:900; font-size:18px; margin:14px 0 8px;">co máš v kuchyni?</div>
+      <div class="grid-2" id="appliancesGrid"></div>
+    </section>
+
+    <!-- 9. Generování -->
+    <section class="screen" id="s-9">
+      <h1 style="text-align:center; margin-top:18px;">nech to na <span style="color:var(--accent);">nás…</span></h1>
+      <div class="loading-ring">🛍️</div>
+      <div class="card-box">
+        <div class="check-row"><div class="dot-ok">✓</div><span>poznáváme tvoje chutě</span></div>
+        <div class="check-row"><div class="dot-ok" id="ld2">…</div><span>sestavujeme tvůj jídelníček…</span></div>
+        <div class="check-row"><div class="dot-ok" id="ld3">…</div><span>připravujeme nákupní seznam…</span></div>
+      </div>
+    </section>
+
+    <!-- 10. Výsledek -->
+    <section class="screen" id="s-10">
+      <div class="title-row">
+        <h1>tvůj plán</h1>
+        <button class="counter-pill" onclick="goStep(1)">↺ upravit</button>
+      </div>
+      <p class="subtitle" id="planMeta"></p>
+      <div id="planList"></div>
+      <div class="card-box" style="margin-top:16px;">
+        <div style="font-weight:900; font-size:20px; margin-bottom:8px;">🛒 nákupní seznam</div>
+        <div id="shoppingList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cta-wrap" id="ctaWrap">
+    <button class="cta-btn" id="ctaBtn" onclick="nextStep()">pokračovat</button>
+  </div>
+
+  <script>
+    const CRAVINGS = [
+      { id: "fast", label: "rychlé a jednoduché", icon: "⚡", bg: "#F7DF8A" },
+      { id: "protein", label: "hodně bílkovin", icon: "🏋️", bg: "#F5C6C6" },
+      { id: "lowcarb", label: "málo sacharidů", icon: "◔", bg: "#C8E6F7" },
+      { id: "lowfat", label: "málo tuku", icon: "💧", bg: "#E0D6F7" },
+      { id: "lowcal", label: "málo kalorií", icon: "🔥", bg: "#C6EAD8" },
+      { id: "home", label: "zdravá domácí kuchyně", icon: "💚", bg: "#D5ECBE" },
+      { id: "light", label: "šetrné k trávení", icon: "☀️", bg: "#DDD2F6" },
+      { id: "treat", label: "mlsání", icon: "🥤", bg: "#F6CAD8" }
+    ];
+    const DIETS = [
+      { id: "none", label: "žádné", icon: "🍽️", bg: "#FAD8DC" },
+      { id: "veg", label: "vegetariánské", icon: "🥕", bg: "#FCE4C4" },
+      { id: "vegan", label: "veganské", icon: "🌿", bg: "#D7F0DC" },
+      { id: "pesc", label: "pescetariánské", icon: "🐟", bg: "#D5ECFA" },
+      { id: "gf", label: "bez lepku", icon: "🌾", bg: "#F7DF8A" },
+      { id: "df", label: "bez mléka", icon: "🥛", bg: "#E6DDF8" },
+      { id: "halal", label: "halal", icon: "🌙", bg: "#D5ECFA" },
+      { id: "kosher", label: "košer", icon: "✡️", bg: "#FAD8DC" },
+      { id: "nuts", label: "bez ořechů", icon: "🥜", bg: "#E7D5C0" }
+    ];
+    const DAYS = ["po", "út", "st", "čt", "pá", "so", "ne"];
+    const STORES = ["albert", "LIDL", "Kaufland", "PENNY", "BILLA", "TESCO"];
+    const EXCLUDES = ["houby", "olivy", "kopr", "lilek", "celer", "kysané zelí", "hořčice", "kadeřávek", "špenát"];
+    const APPLIANCES = ["trouba", "plotýnka", "horkovzdušná fritéza", "mikrovlnka"];
+
+    const RECIPES = [
+      { name: "Wrap s kuřetem a salátem", price: 58, tags: ["fast", "protein"], dietOk: ["none", "gf", "df"], ings: ["tortilly", "kuřecí prsa", "salát", "rajčata"] },
+      { name: "Krémové rizoto s houbami", price: 49, tags: ["home", "light"], dietOk: ["none", "veg", "gf"], ings: ["rýže", "houby", "cibule", "parmazán"] },
+      { name: "Losos s batáty a citrónem", price: 96, tags: ["protein", "lowcarb"], dietOk: ["none", "veg", "pesc", "gf", "df"], ings: ["losos", "batáty", "citrón", "brokolice"] },
+      { name: "Tofu pánev se zeleninou", price: 52, tags: ["lowcal", "home"], dietOk: ["none", "veg", "vegan", "pesc", "gf", "df"], ings: ["tofu", "rýže", "paprika", "mrkev"] },
+      { name: "Pečené brambory s tvarohem", price: 41, tags: ["fast", "home"], dietOk: ["none", "veg", "gf"], ings: ["brambory", "tvaroh", "pažitka", "máslo"] },
+      { name: "Kuřecí kari s rýží", price: 65, tags: ["treat", "protein"], dietOk: ["none", "gf", "df"], ings: ["kuřecí prsa", "kokosové mléko", "rýže", "kari"] },
+      { name: "Špagety aglio olio", price: 34, tags: ["fast", "treat"], dietOk: ["none", "veg", "vegan", "df"], ings: ["špagety", "česnek", "olivový olej", "petržel"] }
+    ];
+
+    const state = {
+      step: 1,
+      cravings: [],
+      diets: ["none"],
+      partners: 1,
+      kids: 0,
+      cookDays: [0, 1, 2, 3, 4],
+      stores: ["albert", "LIDL", "Kaufland", "PENNY"],
+      shopDays: [0, 2],
+      notify: false,
+      excludes: [],
+      budget: 2000,
+      budgetMode: "week",
+      appliances: ["trouba", "plotýnka"],
+      plan: [],
+      checked: {}
+    };
+
+    function goStep(n) {
+      state.step = Math.max(1, Math.min(10, n));
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("s-" + state.step).classList.add("active");
+      document.getElementById("progressBar").style.width = (Math.min(state.step, 8) / 8 * 100) + "%";
+      document.getElementById("topbar").style.display = state.step === 9 ? "none" : "flex";
+      document.getElementById("ctaWrap").style.display = (state.step === 9 || state.step === 10) ? "none" : "block";
+      document.getElementById("ctaBtn").textContent = state.step === 8 ? "vytvořit plán" : "pokračovat";
+      renderStep();
+    }
+
+    function nextStep() {
+      if (state.step === 8) {
+        goStep(9);
+        document.getElementById("ld2").textContent = "…";
+        document.getElementById("ld3").textContent = "…";
+        setTimeout(() => { document.getElementById("ld2").textContent = "✓"; }, 650);
+        setTimeout(() => { document.getElementById("ld3").textContent = "✓"; buildPlan(); }, 1350);
+        setTimeout(() => goStep(10), 1850);
+        return;
+      }
+      goStep(state.step + 1);
+    }
+    function prevStep() { if (state.step > 1) goStep(state.step - 1); }
+
+    function renderStep() {
+      if (state.step === 1) {
+        document.getElementById("cravingCount").textContent = `${state.cravings.length}/3`;
+        document.getElementById("cravingsGrid").innerHTML = CRAVINGS.map(c => {
+          const sel = state.cravings.includes(c.id);
+          return `<div class="tile ${sel ? "selected" : ""}" onclick="toggleCraving('${c.id}')">
+            <div class="check-badge">✓</div>
+            <div class="badge-box" style="background:${c.bg}">${c.icon}</div>
+            <div class="tile-title">${c.label}</div>
+          </div>`;
+        }).join("");
+      }
+      if (state.step === 2) {
+        document.getElementById("dietGrid").innerHTML = DIETS.map(d => {
+          const sel = state.diets.includes(d.id);
+          return `<div class="tile center ${sel ? "selected" : ""}" onclick="toggleDiet('${d.id}')">
+            <div class="check-badge">✓</div>
+            <div class="badge-box" style="background:${d.bg}; margin:0;">${d.icon}</div>
+            <div class="tile-title" style="font-size:13px;">${d.label}</div>
+          </div>`;
+        }).join("");
+      }
+      if (state.step === 3) {
+        const total = 1 + state.partners + state.kids;
+        document.getElementById("portionsNum").textContent = total;
+        document.getElementById("partnersVal").textContent = state.partners;
+        document.getElementById("kidsVal").textContent = state.kids;
+        const icons = ["🍅", ...Array(state.partners).fill("🥑"), ...Array(state.kids).fill("🫐")];
+        document.getElementById("avatarsStrip").innerHTML = icons.map((ic, idx) =>
+          `<div style="font-size:${idx === 0 ? 52 : 34}px;">${ic}</div>`
+        ).join("");
+      }
+      if (state.step === 4) {
+        document.getElementById("cookDaysNum").textContent = state.cookDays.length;
+        const foods = ["🥣", "🍲", "🍛", "🥗", "🐟", "🍔", "🥧"];
+        document.getElementById("platesGrid").innerHTML = DAYS.map((d, i) => {
+          const act = state.cookDays.includes(i);
+          return `<button class="plate-btn ${act ? "active" : ""}" onclick="toggleCookDay(${i})">
+            <div class="plate-circle">${act ? foods[i] : ""}<div class="plate-plus">${act ? "✓" : "+"}</div></div>
+            <span>${d}</span>
+          </button>`;
+        }).join("");
+      }
+      if (state.step === 5) {
+        document.getElementById("storesGrid").innerHTML = STORES.map(s => {
+          const sel = state.stores.includes(s);
+          return `<div class="tile center ${sel ? "selected" : ""}" style="min-height:110px; justify-content:center;" onclick="toggleStore('${s}')">
+            <div class="check-badge">✓</div>
+            <div style="font-size:22px; font-weight:900;">${s}</div>
+          </div>`;
+        }).join("");
+      }
+      if (state.step === 6) {
+        document.getElementById("shopDaysNum").textContent = state.shopDays.length;
+        document.getElementById("shopDaysGrid").innerHTML = DAYS.map((d, i) => {
+          const sel = state.shopDays.includes(i);
+          return `<div class="tile center ${sel ? "selected" : ""}" onclick="toggleShopDay(${i})">
+            <div class="check-badge">✓</div>
+            <div style="font-size:30px;">🛍️</div>
+            <div style="color:var(--accent); font-weight:900;">${d}</div>
+          </div>`;
+        }).join("");
+        document.getElementById("notifyBtn").textContent = state.notify ? "✓ připomenutí zapnuto" : "ano, připomeň mi to";
+      }
+      if (state.step === 7) renderExclude();
+      if (state.step === 8) {
+        renderBudget();
+        document.getElementById("appliancesGrid").innerHTML = APPLIANCES.map(a => {
+          const sel = state.appliances.includes(a);
+          return `<div class="tile ${sel ? "selected" : ""}" onclick="toggleAppliance('${a}')">
+            <div class="check-badge">✓</div>
+            <div class="tile-title">${a}</div>
+          </div>`;
+        }).join("");
+      }
+      if (state.step === 10) renderPlan();
+    }
+
+    function toggleCraving(id) {
+      const i = state.cravings.indexOf(id);
+      if (i > -1) state.cravings.splice(i, 1);
+      else if (state.cravings.length < 3) state.cravings.push(id);
+      renderStep();
+    }
+    function toggleDiet(id) {
+      if (id === "none") { state.diets = ["none"]; renderStep(); return; }
+      state.diets = state.diets.filter(x => x !== "none");
+      const i = state.diets.indexOf(id);
+      if (i > -1) state.diets.splice(i, 1);
+      else state.diets.push(id);
+      if (!state.diets.length) state.diets = ["none"];
+      renderStep();
+    }
+    function adjPeople(k, d, min, max) {
+      state[k] = Math.max(min, Math.min(max, state[k] + d));
+      renderStep();
+    }
+    function toggleCookDay(i) {
+      const idx = state.cookDays.indexOf(i);
+      if (idx > -1) state.cookDays.splice(idx, 1);
+      else state.cookDays.push(i);
+      state.cookDays.sort((a,b) => a-b);
+      renderStep();
+    }
+    function toggleStore(s) {
+      const i = state.stores.indexOf(s);
+      if (i > -1) state.stores.splice(i, 1);
+      else state.stores.push(s);
+      renderStep();
+    }
+    function toggleShopDay(i) {
+      const idx = state.shopDays.indexOf(i);
+      if (idx > -1) state.shopDays.splice(idx, 1);
+      else state.shopDays.push(i);
+      renderStep();
+    }
+    function toggleNotify() { state.notify = !state.notify; renderStep(); }
+    function toggleAppliance(a) {
+      const i = state.appliances.indexOf(a);
+      if (i > -1) state.appliances.splice(i, 1);
+      else state.appliances.push(a);
+      renderStep();
+    }
+    function renderExclude() {
+      const q = (document.getElementById("excludeSearch")?.value || "").toLowerCase();
+      const items = EXCLUDES.filter(x => x.toLowerCase().includes(q));
+      document.getElementById("excludeGrid").innerHTML = items.map(x => {
+        const sel = state.excludes.includes(x);
+        return `<div class="tile center ${sel ? "selected" : ""}" onclick="toggleExclude('${x}')">
+          <div class="check-badge">✕</div>
+          <div style="font-size:28px;">🥗</div>
+          <div style="font-size:13px; font-weight:800;">${x}</div>
+        </div>`;
+      }).join("");
+    }
+    function toggleExclude(x) {
+      const i = state.excludes.indexOf(x);
+      if (i > -1) state.excludes.splice(i, 1);
+      else state.excludes.push(x);
+      renderExclude();
+    }
+    function setBudgetMode(m) { state.budgetMode = m; renderBudget(); }
+    function onBudgetSlider(v) { state.budget = Number(v); renderBudget(); }
+    function renderBudget() {
+      const people = 1 + state.partners + state.kids;
+      const days = Math.max(1, state.cookDays.length);
+      const perPerson = Math.round(state.budget / people);
+      const perPortion = Math.round(state.budget / (people * days));
+      document.getElementById("bWeek").textContent = state.budget.toLocaleString("cs-CZ") + " Kč";
+      document.getElementById("bPerson").textContent = perPerson.toLocaleString("cs-CZ") + " Kč";
+      document.getElementById("bPortion").textContent = perPortion.toLocaleString("cs-CZ") + " Kč";
+      document.getElementById("budgetSub").textContent = `tento týden ${days} dní vaření`;
+      document.getElementById("budgetBig").textContent =
+        state.budgetMode === "week" ? state.budget.toLocaleString("cs-CZ") + " Kč" :
+        state.budgetMode === "person" ? perPerson.toLocaleString("cs-CZ") + " Kč" :
+        perPortion.toLocaleString("cs-CZ") + " Kč";
+      ["week", "person", "portion"].forEach(m =>
+        document.getElementById("bt-" + m).classList.toggle("active", state.budgetMode === m)
+      );
+    }
+
+    function eligibleRecipes() {
+      return RECIPES.filter(r => {
+        const dietOk = state.diets.includes("none") || state.diets.some(d => r.dietOk.includes(d));
+        const exclOk = !r.ings.some(ing => state.excludes.some(ex => ing.toLowerCase().includes(ex.toLowerCase())));
+        return dietOk && exclOk;
       });
-    });
-    const keys = Object.keys(map);
-    const el = document.getElementById("shoppingListContainer");
-    if (keys.length === 0) {
-      el.innerHTML = `<div style="color:var(--muted);">Zatím tu nejsou žádné suroviny.</div>`;
-      return;
     }
-    el.innerHTML = keys.map(k => {
-      const checked = !!state.checkedItems[k];
-      return `
-        <div class="list-item ${checked ? "checked" : ""}">
-          <div class="list-left" onclick="toggleCheck('${k.replace(/'/g, "\\'")}')">
-            <div class="checkbox">${checked ? "✓" : ""}</div>
-            <span class="item-name">${k.charAt(0).toUpperCase() + k.slice(1)}</span>
+    function buildPlan() {
+      const pool = eligibleRecipes();
+      const list = pool.length ? pool : RECIPES;
+      state.plan = state.cookDays.map((dayIdx, i) => ({
+        day: DAYS[dayIdx],
+        recipe: list[i % list.length]
+      }));
+      state.checked = {};
+    }
+    function swapRecipe(idx) {
+      const pool = eligibleRecipes();
+      const list = pool.length ? pool : RECIPES;
+      const cur = state.plan[idx].recipe.name;
+      const next = list.find(r => r.name !== cur) || list[0];
+      state.plan[idx].recipe = next;
+      renderPlan();
+    }
+    function renderPlan() {
+      const people = 1 + state.partners + state.kids;
+      document.getElementById("planMeta").textContent =
+        `${people} porce • obchody: ${state.stores.join(", ") || "libovolné"} • rozpočet ${state.budget.toLocaleString("cs-CZ")} Kč`;
+      document.getElementById("planList").innerHTML = state.plan.map((item, i) => `
+        <div class="card-box meal-item">
+          <div>
+            <div style="font-size:12px; font-weight:900; color:var(--accent); text-transform:uppercase;">${item.day}</div>
+            <div style="font-size:18px; font-weight:900;">${item.recipe.name}</div>
+            <div style="font-size:13px; color:var(--muted); font-weight:700;">${item.recipe.price} Kč / porce • celkem ${item.recipe.price * people} Kč</div>
           </div>
-          <span style="font-size:13px; color:var(--muted); font-weight:700;">${map[k]}×</span>
+          <button class="swap-btn" onclick="swapRecipe(${i})">🔄</button>
         </div>
-      `;
-    }).join("");
-  }
+      `).join("");
 
-  function toggleCheck(k) {
-    state.checkedItems[k] = !state.checkedItems[k];
-    save();
-    renderList();
-  }
-  function resetChecked() {
-    state.checkedItems = {};
-    save();
-    renderList();
-  }
+      const map = {};
+      state.plan.forEach(p => p.recipe.ings.forEach(ing => { map[ing] = (map[ing] || 0) + people; }));
+      document.getElementById("shoppingList").innerHTML = Object.entries(map).map(([ing, qty]) => {
+        const done = !!state.checked[ing];
+        return `<div class="shop-item ${done ? "done" : ""}" onclick="toggleDone('${ing}')">
+          <span>${done ? "✓ " : "○ "}${ing}</span>
+          <span>${qty} porce</span>
+        </div>`;
+      }).join("");
+    }
+    function toggleDone(ing) { state.checked[ing] = !state.checked[ing]; renderPlan(); }
 
-  function renderSettings() {
-    const al = state.allergies.length ? state.allergies.join(", ") : "Žádná";
-    document.getElementById("settingsSummary").innerHTML = `
-      <p style="margin:6px 0;"><strong>👥 Počet lidí:</strong> ${state.people}</p>
-      <p style="margin:6px 0;"><strong>📅 Počet dní:</strong> ${state.days}</p>
-      <p style="margin:6px 0;"><strong>🏬 Obchody:</strong> ${state.stores.join(", ")}</p>
-      <p style="margin:6px 0;"><strong>🚫 Omezení:</strong> ${al}</p>
-      <p style="margin:6px 0;"><strong>💰 Rozpočet:</strong> ${state.budget.toLocaleString("cs-CZ")} Kč</p>
-    `;
-  }
-
-  if (state.setupDone && state.planIds.length > 0) openApp();
-  else openWizard();
-</script>
+    renderStep();
+  </script>
 </body>
 </html>
