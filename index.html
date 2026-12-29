@@ -6,7 +6,6 @@
   <title>NomNom</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#FFB800" />
-  <!-- Pro iPhone (Safari -> Přidat na plochu) -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NomNom" />
@@ -17,7 +16,6 @@
       --card: #FFFFFF;
       --yellow: #FFC107;
       --yellow-dark: #E0A800;
-      --orange: #FF6B35;
       --text: #222222;
       --muted: #6F6F6F;
       --border: #EFE5CE;
@@ -30,7 +28,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 96px;
     }
     header {
       background: var(--yellow);
@@ -42,181 +40,161 @@
       top: 0;
       z-index: 10;
     }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .budget-pill {
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .pill {
       background: #fff;
       padding: 6px 12px;
       border-radius: 99px;
       font-size: 13px;
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border: none;
+      cursor: pointer;
     }
     .progress-wrap {
       margin-top: 10px;
       background: rgba(255,255,255,0.65);
       border-radius: 99px;
-      height: 10px;
+      height: 8px;
       overflow: hidden;
     }
-    .progress-bar {
-      height: 100%;
-      background: var(--green);
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-    .progress-bar.over { background: var(--red); }
+    .progress-bar { height: 100%; background: var(--text); width: 20%; transition: width 0.3s ease; }
 
     main { padding: 16px; max-width: 560px; margin: 0 auto; }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; }
+    .screen { display: none; }
+    .screen.active { display: block; }
 
     .card {
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 16px;
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
-    .section-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 4px 0 12px;
-    }
-    .meal-card {
+    h2 { margin: 4px 0 6px; font-size: 22px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.4; }
+
+    .counter-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .meal-info h3 { margin: 0 0 4px; font-size: 16px; }
-    .meal-meta {
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .price-badge {
-      background: #FFF3CC;
-      color: #8A6100;
-      padding: 2px 8px;
-      border-radius: 8px;
-      font-weight: 700;
-    }
-    .btn {
+    .counter-row:last-child { border-bottom: none; }
+    .counter-label { font-size: 16px; font-weight: 700; }
+    .counter-ctrl { display: flex; align-items: center; gap: 14px; }
+    .circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 14px;
+      background: var(--yellow);
+      font-size: 20px;
+      font-weight: 800;
       cursor: pointer;
     }
-    .btn-primary { background: var(--yellow); color: var(--text); }
-    .btn-dark { background: var(--text); color: #fff; }
-    .btn-added { background: #E6F9EE; color: #198754; }
+    .counter-val { font-size: 20px; font-weight: 800; min-width: 24px; text-align: center; }
 
-    .stores-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .store-card {
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-card {
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 16px 10px;
+      padding: 15px 10px;
       text-align: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       background: #fff;
       cursor: pointer;
+      user-select: none;
     }
-    .store-card.selected {
-      border-color: var(--yellow-dark);
-      background: #FFF7DF;
+    .choice-card.selected { border-color: var(--yellow-dark); background: #FFF7DF; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 2px solid var(--border);
+      background: #fff;
+      padding: 9px 13px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
     }
+    .chip.selected { border-color: var(--red); background: #FFECEA; color: #A8281C; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .nav-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .btn-primary { background: var(--yellow); color: var(--text); }
+    .btn-secondary { background: #EFE5CE; color: var(--text); flex: 0.45; }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-small { padding: 8px 12px; font-size: 13px; border-radius: 10px; flex: none; }
+
+    .meal-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .meal-day { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .meal-name { font-size: 16px; font-weight: 800; margin: 2px 0 4px; }
+    .meal-meta { font-size: 13px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .price-badge { background: #FFF3CC; color: #8A6100; padding: 2px 8px; border-radius: 8px; font-weight: 800; }
+
+    .budget-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #E9F9EF;
+      border: 1.5px solid #B7EBC9;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .budget-banner.over { background: #FFECEA; border-color: #F7C0B9; color: #A8281C; }
 
     .list-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; }
-    .list-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
+    .list-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
     .checkbox {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      border: 2px solid #CCC;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      background: #fff;
+      width: 22px; height: 22px; border-radius: 7px; border: 2px solid #CCC;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; background: #fff;
     }
-    .list-item.checked .checkbox {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
-    .list-item.checked .item-name {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-
-    input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 15px;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
+    .list-item.checked .checkbox { background: var(--green); border-color: var(--green); color: #fff; }
+    .list-item.checked .item-name { text-decoration: line-through; color: var(--muted); }
 
     nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1.5px solid var(--border);
-      display: flex;
-      justify-content: space-around;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1.5px solid var(--border);
+      display: none; justify-content: space-around;
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
       z-index: 20;
     }
+    nav.bottom-nav.visible { display: flex; }
     .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 10px;
+      background: none; border: none; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; padding: 4px 12px;
     }
     .nav-btn.active { color: var(--text); }
     .nav-icon { font-size: 20px; }
@@ -227,228 +205,388 @@
 <header>
   <div class="header-top">
     <h1>🛍️ NomNom</h1>
-    <div class="budget-pill" id="budgetPill">0 / 1 500 Kč</div>
+    <button class="pill" id="headerPill" onclick="openWizard()">Krok 1 / 4</button>
   </div>
   <div class="progress-wrap">
-    <div class="progress-bar" id="budgetBar"></div>
+    <div class="progress-bar" id="progressBar"></div>
   </div>
 </header>
 
 <main>
-  <!-- TAB 1: Jídelníček -->
-  <section id="tab-meals" class="tab-view active">
-    <div class="section-title">5 večeří na týden</div>
-    <div id="mealsContainer"></div>
-
+  <!-- KROK 1: Lidé a dny -->
+  <section id="step-1" class="screen active">
+    <h2>Pro kolik lidí vaříš?</h2>
+    <p class="sub">Nastav si základ a podle toho spočítáme množství i cenu nákupu.</p>
     <div class="card">
-      <div class="section-title" style="font-size:16px; margin-top:0;">➕ Přidat vlastní jídlo</div>
-      <input type="text" id="newMealName" placeholder="Název jídla (např. Těstoviny s pestem)" />
-      <input type="number" id="newMealPrice" placeholder="Cena za 1 porci (Kč)" />
-      <input type="text" id="newMealIngs" placeholder="Suroviny oddělené čárkou (těstoviny, pesto, sýr)" />
-      <button class="btn btn-primary" style="width:100%;" onclick="addCustomMeal()">Přidat do nabídky</button>
+      <div class="counter-row">
+        <span class="counter-label">👥 Počet lidí</span>
+        <div class="counter-ctrl">
+          <button class="circle-btn" onclick="changeNum('people', -1, 1, 8)">−</button>
+          <span class="counter-val" id="val-people">2</span>
+          <button class="circle-btn" onclick="changeNum('people', 1, 1, 8)">+</button>
+        </div>
+      </div>
+      <div class="counter-row">
+        <span class="counter-label">📅 Na kolik dní</span>
+        <div class="counter-ctrl">
+          <button class="circle-btn" onclick="changeNum('days', -1, 1, 7)">−</button>
+          <span class="counter-val" id="val-days">5</span>
+          <button class="circle-btn" onclick="changeNum('days', 1, 1, 7)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-primary" onclick="goStep(2)">Pokračovat →</button>
     </div>
   </section>
 
-  <!-- TAB 2: Nákupní seznam -->
-  <section id="tab-list" class="tab-view">
-    <div class="section-title">Nákupní seznam</div>
-    <div class="card" id="shoppingListContainer"></div>
-    <button class="btn btn-dark" style="width:100%; margin-top:6px;" onclick="resetChecked()">Zrušit odškrtnutí</button>
+  <!-- KROK 2: Obchody -->
+  <section id="step-2" class="screen">
+    <h2>Kde nakupuješ?</h2>
+    <p class="sub">Vyber jeden nebo víc obchodů, kam nejčastěji chodíš.</p>
+    <div class="grid-2" id="storesGrid"></div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Zpět</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Pokračovat →</button>
+    </div>
   </section>
 
-  <!-- TAB 3: Obchody -->
-  <section id="tab-stores" class="tab-view">
-    <div class="section-title">Kde nakupuješ?</div>
-    <div class="stores-grid" id="storesContainer"></div>
-  </section>
-
-  <!-- TAB 4: Rozpočet -->
-  <section id="tab-budget" class="tab-view">
-    <div class="section-title">Týdenní rozpočet</div>
+  <!-- KROK 3: Co nejím / alergie -->
+  <section id="step-3" class="screen">
+    <h2>Co nejíš nebo alergie?</h2>
+    <p class="sub">Tohle automaticky vyřadíme z návrhů jídelníčku.</p>
     <div class="card">
-      <label style="font-size:13px; color:var(--muted); font-weight:700;">Limit na týden (Kč)</label>
+      <div class="chips" id="allergyChips"></div>
+      <label style="font-size:13px; color:var(--muted); font-weight:700; display:block; margin-bottom:6px;">
+        Další suroviny, které nechceš (oddělené čárkou)
+      </label>
+      <input type="text" id="customExclude" placeholder="např. cibule, brokolice, rajčata" />
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Zpět</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Pokračovat →</button>
+    </div>
+  </section>
+
+  <!-- KROK 4: Rozpočet -->
+  <section id="step-4" class="screen">
+    <h2>Týdenní rozpočet</h2>
+    <p class="sub">Kolik maximálně chceš utratit za vybraná jídla?</p>
+    <div class="card">
       <input type="number" id="budgetInput" value="1500" />
-      <button class="btn btn-primary" style="width:100%;" onclick="saveBudget()">Uložit rozpočet</button>
+      <div class="chips" style="margin-top:10px; margin-bottom:0;">
+        <button class="chip" onclick="setQuickBudget(1000)">1 000 Kč</button>
+        <button class="chip" onclick="setQuickBudget(1500)">1 500 Kč</button>
+        <button class="chip" onclick="setQuickBudget(2000)">2 000 Kč</button>
+        <button class="chip" onclick="setQuickBudget(2500)">2 500 Kč</button>
+      </div>
     </div>
-    <div class="card" id="budgetSummary"></div>
+    <div class="nav-actions">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Zpět</button>
+      <button class="btn btn-primary" onclick="finishWizard()">✨ Navrhnout týden</button>
+    </div>
+  </section>
+
+  <!-- VÝSLEDEK: Jídelníček -->
+  <section id="app-plan" class="screen">
+    <div class="header-top" style="margin-bottom:8px;">
+      <h2 style="margin:0;">Tvůj plán</h2>
+      <button class="btn btn-primary btn-small" onclick="generatePlan()">🎲 Nový návrh</button>
+    </div>
+    <div class="budget-banner" id="budgetBanner"></div>
+    <div id="planContainer"></div>
+  </section>
+
+  <!-- VÝSLEDEK: Nákupní seznam -->
+  <section id="app-list" class="screen">
+    <h2>Nákupní seznam</h2>
+    <p class="sub" id="listSubtitle"></p>
+    <div class="card" id="shoppingListContainer"></div>
+    <button class="btn btn-dark" style="width:100%;" onclick="resetChecked()">Zrušit odškrtnutí</button>
+  </section>
+
+  <!-- VÝSLEDEK: Nastavení -->
+  <section id="app-settings" class="screen">
+    <h2>Nastavení plánu</h2>
+    <div class="card" id="settingsSummary"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="openWizard()">↺ Upravit zadání průvodcem</button>
   </section>
 </main>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('meals', this)">
-    <span class="nav-icon">🍽️</span><span>Jídla</span>
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" onclick="switchAppTab('plan', this)">
+    <span class="nav-icon">🍽️</span><span>Jídelníček</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('list', this)">
-    <span class="nav-icon">🛒</span><span>Seznam</span>
+  <button class="nav-btn" onclick="switchAppTab('list', this)">
+    <span class="nav-icon">🛒</span><span>Nákup</span>
   </button>
-  <button class="nav-btn" onclick="switchTab('stores', this)">
-    <span class="nav-icon">🏬</span><span>Obchody</span>
-  </button>
-  <button class="nav-btn" onclick="switchTab('budget', this)">
-    <span class="nav-icon">💰</span><span>Rozpočet</span>
+  <button class="nav-btn" onclick="switchAppTab('settings', this)">
+    <span class="nav-icon">⚙️</span><span>Zadání</span>
   </button>
 </nav>
 
 <script>
-  const defaultMeals = [
-    { id: 1, name: "Wrap s kuřetem a salátem", price: 57, portions: 2, ings: ["tortilly", "kuřecí prsa", "ledový salát", "rajčata", "jogurtový dresink"] },
-    { id: 2, name: "Krémové rizoto s houbami", price: 48, portions: 2, ings: ["rýže arborio", "žampiony", "cibule", "parmazán", "máslo"] },
-    { id: 3, name: "Špagety aglio olio", price: 32, portions: 2, ings: ["špagety", "česnek", "olivový olej", "chilli", "petržel"] },
-    { id: 4, name: "Pečené brambory s tvarohem", price: 39, portions: 2, ings: ["brambory", "tvaroh", "pažitka", "česnek"] },
-    { id: 5, name: "Kuřecí kari s rýží", price: 64, portions: 2, ings: ["kuřecí prsa", "rýže", "kokosové mléko", "kari koření"] }
+  const ALL_STORES = ["Albert", "Lidl", "Kaufland", "Penny"];
+  const ALLERGY_OPTIONS = [
+    { id: "maso", label: "🚫 Bez masa" },
+    { id: "laktoza", label: "🥛 Bez laktózy" },
+    { id: "lepek", label: "🌾 Bez lepku" },
+    { id: "houby", label: "🍄 Bez hub" },
+    { id: "ryby", label: "🐟 Bez ryb" },
+    { id: "orechy", label: "🥜 Bez ořechů" },
+    { id: "palive", label: "🌶️ Bez pálivého" }
   ];
-  const allStores = ["Albert", "Lidl", "Kaufland", "Penny"];
 
-  let state = JSON.parse(localStorage.getItem("nomnom_state")) || {
-    meals: defaultMeals,
-    selectedMealIds: [1, 2],
-    selectedStores: ["Lidl", "Albert"],
-    checkedItems: {},
-    budget: 1500
+  // 20 receptů (tags = co jídlo OBSAHUJE, abychom ho mohli filtrovat)
+  const RECIPES = [
+    { id: 1, name: "Wrap s kuřetem a salátem", price: 57, tags: ["maso", "lepek", "laktoza"], ings: ["tortilly", "kuřecí prsa", "ledový salát", "rajčata", "bílý jogurt"] },
+    { id: 2, name: "Krémové rizoto s houbami", price: 48, tags: ["houby", "laktoza"], ings: ["rýže arborio", "žampiony", "cibule", "parmazán", "máslo"] },
+    { id: 3, name: "Špagety aglio olio", price: 32, tags: ["lepek", "palive"], ings: ["špagety", "česnek", "olivový olej", "chilli", "petržel"] },
+    { id: 4, name: "Pečené brambory s tvarohem", price: 39, tags: ["laktoza"], ings: ["brambory", "tvaroh", "pažitka", "česnek", "máslo"] },
+    { id: 5, name: "Kuřecí kari s rýží", price: 64, tags: ["maso", "palive"], ings: ["kuřecí prsa", "rýže", "kokosové mléko", "kari koření", "cibule"] },
+    { id: 6, name: "Těstoviny s rajčatovou omáčkou", price: 38, tags: ["lepek"], ings: ["těstoviny", "krájená rajčata", "česnek", "bazalka", "olivový olej"] },
+    { id: 7, name: "Čočková polévka s pečivem", price: 34, tags: ["lepek"], ings: ["čočka", "mrkev", "cibule", "česnek", "chléb"] },
+    { id: 8, name: "Losos s batáty a salátem", price: 95, tags: ["ryby"], ings: ["losos", "batáty", "polníček", "citron", "olivový olej"] },
+    { id: 9, name: "Gnocchi se špenátem a smetanou", price: 49, tags: ["lepek", "laktoza"], ings: ["gnocchi", "špenát", "smetana na vaření", "česnek", "sýr"] },
+    { id: 10, name: "Quesadilla s fazolemi a kukuřicí", price: 46, tags: ["lepek", "laktoza"], ings: ["tortilly", "červené fazole", "kukuřice", "strouhaný sýr", "rajčata"] },
+    { id: 11, name: "Kuřecí nudličky se zeleninou a rýží", price: 62, tags: ["maso"], ings: ["kuřecí prsa", "rýže", "paprika", "mrkev", "sójová omáčka"] },
+    { id: 12, name: "Tofu stir-fry s brokolicí", price: 54, tags: [], ings: ["tofu", "brokolice", "rýže", "sójová omáčka", "česnek"] },
+    { id: 13, name: "Cuketové placičky s bramborem", price: 41, tags: ["lepek"], ings: ["cuketa", "vejce", "mouka", "česnek", "brambory"] },
+    { id: 14, name: "Chilli con carne s rýží", price: 58, tags: ["maso", "palive"], ings: ["mleté hovězí", "fazole", "rajčatový protlak", "rýže", "chilli"] },
+    { id: 15, name: "Těstoviny s bazalkovým pestem", price: 45, tags: ["lepek", "orechy", "laktoza"], ings: ["těstoviny", "bazalkové pesto", "parmazán", "cherry rajčata"] },
+    { id: 16, name: "Tuňákový salát s vejcem", price: 52, tags: ["ryby"], ings: ["tuňák v konzervě", "vejce", "okurka", "rajčata", "ledový salát"] },
+    { id: 17, name: "Dýňová polévka s dýňovými semínky", price: 36, tags: ["laktoza"], ings: ["dýně hokaido", "cibule", "smetana", "česnek", "dýňová semínka"] },
+    { id: 18, name: "Vepřové na paprice s těstovinami", price: 60, tags: ["maso", "lepek", "laktoza"], ings: ["vepřové maso", "sladká paprika", "smetana", "cibule", "těstoviny"] },
+    { id: 19, name: "Bramborový guláš", price: 37, tags: [], ings: ["brambory", "cibule", "sladká paprika", "česnek", "majoránka"] },
+    { id: 20, name: "Zeleninové kari s cizrnou", price: 47, tags: ["palive"], ings: ["cizrna", "kokosové mléko", "mrkev", "rýže", "kari koření"] }
+  ];
+
+  const DAYS = ["Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota", "Neděle"];
+
+  let state = JSON.parse(localStorage.getItem("nomnom_wizard_state")) || {
+    setupDone: false,
+    people: 2,
+    days: 5,
+    stores: ["Lidl", "Albert"],
+    allergies: [],
+    customExclude: "",
+    budget: 1500,
+    planIds: [],
+    checkedItems: {}
   };
 
-  function saveState() {
-    localStorage.setItem("nomnom_state", JSON.stringify(state));
+  function save() {
+    localStorage.setItem("nomnom_wizard_state", JSON.stringify(state));
   }
 
-  function switchTab(tab, btn) {
-    document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
-    document.getElementById("tab-" + tab).classList.add("active");
-    btn.classList.add("active");
-    renderAll();
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
   }
 
-  function toggleMeal(id) {
-    const idx = state.selectedMealIds.indexOf(id);
-    if (idx === -1) state.selectedMealIds.push(id);
-    else state.selectedMealIds.splice(idx, 1);
-    saveState();
-    renderAll();
+  function goStep(step) {
+    showScreen("step-" + step);
+    document.getElementById("bottomNav").classList.remove("visible");
+    document.getElementById("headerPill").textContent = `Krok ${step} / 4`;
+    document.getElementById("progressBar").style.width = (step * 25) + "%";
+    if (step === 2) renderStores();
+    if (step === 3) renderAllergies();
+    if (step === 4) document.getElementById("budgetInput").value = state.budget;
   }
 
-  function addCustomMeal() {
-    const name = document.getElementById("newMealName").value.trim();
-    const price = Number(document.getElementById("newMealPrice").value);
-    const ingsRaw = document.getElementById("newMealIngs").value.trim();
-    if (!name || !price) return alert("Vyplň název a cenu za porci.");
-    const ings = ingsRaw ? ingsRaw.split(",").map(s => s.trim()).filter(Boolean) : [name];
-    const id = Date.now();
-    state.meals.push({ id, name, price, portions: 2, ings });
-    state.selectedMealIds.push(id);
-    document.getElementById("newMealName").value = "";
-    document.getElementById("newMealPrice").value = "";
-    document.getElementById("newMealIngs").value = "";
-    saveState();
-    renderAll();
+  function openWizard() {
+    document.getElementById("val-people").textContent = state.people;
+    document.getElementById("val-days").textContent = state.days;
+    document.getElementById("customExclude").value = state.customExclude;
+    goStep(1);
   }
 
-  function toggleStore(store) {
-    const idx = state.selectedStores.indexOf(store);
-    if (idx === -1) state.selectedStores.push(store);
-    else state.selectedStores.splice(idx, 1);
-    saveState();
-    renderAll();
+  function changeNum(field, delta, min, max) {
+    state[field] = Math.min(max, Math.max(min, state[field] + delta));
+    document.getElementById("val-" + field).textContent = state[field];
+    save();
   }
 
-  function toggleCheck(item) {
-    state.checkedItems[item] = !state.checkedItems[item];
-    saveState();
-    renderAll();
+  function renderStores() {
+    document.getElementById("storesGrid").innerHTML = ALL_STORES.map(s => {
+      const sel = state.stores.includes(s);
+      return `<div class="choice-card ${sel ? "selected" : ""}" onclick="toggleStore('${s}')">${sel ? "✅ " : ""}${s}</div>`;
+    }).join("");
+  }
+  function toggleStore(s) {
+    const i = state.stores.indexOf(s);
+    if (i === -1) state.stores.push(s);
+    else if (state.stores.length > 1) state.stores.splice(i, 1);
+    save();
+    renderStores();
   }
 
-  function resetChecked() {
+  function renderAllergies() {
+    document.getElementById("allergyChips").innerHTML = ALLERGY_OPTIONS.map(a => {
+      const sel = state.allergies.includes(a.id);
+      return `<button class="chip ${sel ? "selected" : ""}" onclick="toggleAllergy('${a.id}')">${a.label}</button>`;
+    }).join("");
+  }
+  function toggleAllergy(id) {
+    const i = state.allergies.indexOf(id);
+    if (i === -1) state.allergies.push(id);
+    else state.allergies.splice(i, 1);
+    save();
+    renderAllergies();
+  }
+
+  function setQuickBudget(val) {
+    document.getElementById("budgetInput").value = val;
+    state.budget = val;
+    save();
+  }
+
+  function getEligibleRecipes() {
+    const excludes = state.customExclude
+      .toLowerCase()
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    return RECIPES.filter(r => {
+      for (const a of state.allergies) {
+        if (r.tags.includes(a)) return false;
+      }
+      const text = (r.name + " " + r.ings.join(" ")).toLowerCase();
+      for (const ex of excludes) {
+        if (text.includes(ex)) return false;
+      }
+      return true;
+    });
+  }
+
+  function finishWizard() {
+    state.customExclude = document.getElementById("customExclude").value.trim();
+    state.budget = Number(document.getElementById("budgetInput").value) || 1500;
+    state.setupDone = true;
+    generatePlan();
+    openApp();
+  }
+
+  function generatePlan() {
+    const pool = [...getEligibleRecipes()];
+    const shuffled = pool.sort(() => Math.random() - 0.5);
+    const chosen = shuffled.slice(0, state.days);
+    state.planIds = chosen.map(r => r.id);
     state.checkedItems = {};
-    saveState();
-    renderAll();
+    save();
+    renderPlan();
   }
 
-  function saveBudget() {
-    const val = Number(document.getElementById("budgetInput").value);
-    if (val > 0) {
-      state.budget = val;
-      saveState();
-      renderAll();
+  function swapMeal(index) {
+    const pool = getEligibleRecipes().filter(r => !state.planIds.includes(r.id));
+    if (pool.length === 0) return alert("Žádné další vhodné jídlo podle tvých filtrů.");
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    state.planIds[index] = next.id;
+    save();
+    renderPlan();
+  }
+
+  function openApp() {
+    document.getElementById("bottomNav").classList.add("visible");
+    document.getElementById("headerPill").textContent = "↺ Upravit";
+    document.getElementById("progressBar").style.width = "100%";
+    switchAppTab("plan", document.querySelectorAll(".nav-btn")[0]);
+  }
+
+  function switchAppTab(tab, btn) {
+    showScreen("app-" + tab);
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (tab === "plan") renderPlan();
+    if (tab === "list") renderList();
+    if (tab === "settings") renderSettings();
+  }
+
+  function renderPlan() {
+    const meals = state.planIds.map(id => RECIPES.find(r => r.id === id)).filter(Boolean);
+    const total = meals.reduce((sum, m) => sum + m.price * state.people, 0);
+    const diff = state.budget - total;
+    const banner = document.getElementById("budgetBanner");
+    banner.classList.toggle("over", diff < 0);
+    banner.innerHTML = `
+      <span>Odhad: ${total.toLocaleString("cs-CZ")} / ${state.budget.toLocaleString("cs-CZ")} Kč</span>
+      <span>${diff >= 0 ? `Zbývá ${diff} Kč` : `Přes limit o ${Math.abs(diff)} Kč`}</span>
+    `;
+
+    const el = document.getElementById("planContainer");
+    if (meals.length === 0) {
+      el.innerHTML = `<div class="card">Pro zadané filtry se nenašlo žádné jídlo. Klikni vpravo nahoře na „Upravit“ a povol víc surovin.</div>`;
+      return;
     }
+    el.innerHTML = meals.map((m, i) => `
+      <div class="card meal-card">
+        <div>
+          <div class="meal-day">${DAYS[i] || "Den " + (i + 1)}</div>
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-meta">
+            <span class="price-badge">${m.price} Kč / porce</span>
+            <span>${state.people} porce = ${m.price * state.people} Kč</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-small" onclick="swapMeal(${i})">🔄</button>
+      </div>
+    `).join("");
   }
 
-  function renderAll() {
-    // 1. Jídla
-    const mealsEl = document.getElementById("mealsContainer");
-    mealsEl.innerHTML = state.meals.map(m => {
-      const added = state.selectedMealIds.includes(m.id);
+  function renderList() {
+    document.getElementById("listSubtitle").textContent = `Obchody: ${state.stores.join(", ")} • Pro ${state.people} lidí na ${state.days} dní`;
+    const map = {};
+    state.planIds.map(id => RECIPES.find(r => r.id === id)).filter(Boolean).forEach(m => {
+      m.ings.forEach(ing => {
+        const k = ing.toLowerCase();
+        map[k] = (map[k] || 0) + 1;
+      });
+    });
+    const keys = Object.keys(map);
+    const el = document.getElementById("shoppingListContainer");
+    if (keys.length === 0) {
+      el.innerHTML = `<div style="color:var(--muted);">Zatím tu nejsou žádné suroviny.</div>`;
+      return;
+    }
+    el.innerHTML = keys.map(k => {
+      const checked = !!state.checkedItems[k];
       return `
-        <div class="card meal-card">
-          <div class="meal-info">
-            <h3>${m.name}</h3>
-            <div class="meal-meta">
-              <span class="price-badge">${m.price} Kč / porce</span>
-              <span>${m.portions} porce = ${m.price * m.portions} Kč</span>
-            </div>
+        <div class="list-item ${checked ? "checked" : ""}">
+          <div class="list-left" onclick="toggleCheck('${k.replace(/'/g, "\\'")}')">
+            <div class="checkbox">${checked ? "✓" : ""}</div>
+            <span class="item-name">${k.charAt(0).toUpperCase() + k.slice(1)}</span>
           </div>
-          <button class="btn ${added ? "btn-added" : "btn-primary"}" onclick="toggleMeal(${m.id})">
-            ${added ? "✓ V plánu" : "+ Přidat"}
-          </button>
+          <span style="font-size:13px; color:var(--muted); font-weight:700;">${map[k]}×</span>
         </div>
       `;
     }).join("");
+  }
 
-    // 2. Nákupní seznam
-    const listMap = {};
-    let totalCost = 0;
-    state.meals.filter(m => state.selectedMealIds.includes(m.id)).forEach(m => {
-      totalCost += m.price * m.portions;
-      m.ings.forEach(i => {
-        const key = i.toLowerCase();
-        listMap[key] = (listMap[key] || 0) + 1;
-      });
-    });
+  function toggleCheck(k) {
+    state.checkedItems[k] = !state.checkedItems[k];
+    save();
+    renderList();
+  }
+  function resetChecked() {
+    state.checkedItems = {};
+    save();
+    renderList();
+  }
 
-    const listEl = document.getElementById("shoppingListContainer");
-    const keys = Object.keys(listMap);
-    if (keys.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted); text-align:center; padding:10px;">Zatím nemáš vybrané žádné jídlo v záložce Jídla.</div>`;
-    } else {
-      listEl.innerHTML = keys.map(k => {
-        const checked = !!state.checkedItems[k];
-        return `
-          <div class="list-item ${checked ? "checked" : ""}">
-            <div class="list-left" onclick="toggleCheck('${k.replace(/'/g, "\\'")}')">
-              <div class="checkbox">${checked ? "✓" : ""}</div>
-              <span class="item-name">${k.charAt(0).toUpperCase() + k.slice(1)}</span>
-            </div>
-            <span style="font-size:13px; color:var(--muted); font-weight:700;">${listMap[k]}×</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // 3. Obchody
-    document.getElementById("storesContainer").innerHTML = allStores.map(s => {
-      const sel = state.selectedStores.includes(s);
-      return `<div class="store-card ${sel ? "selected" : ""}" onclick="toggleStore('${s}')">${sel ? "✅ " : ""}${s}</div>`;
-    }).join("");
-
-    // 4. Rozpočet
-    const pill = document.getElementById("budgetPill");
-    const bar = document.getElementById("budgetBar");
-    pill.textContent = `${totalCost.toLocaleString("cs-CZ")} / ${state.budget.toLocaleString("cs-CZ")} Kč`;
-    const pct = Math.min(100, Math.round((totalCost / state.budget) * 100));
-    bar.style.width = pct + "%";
-    bar.classList.toggle("over", totalCost > state.budget);
-
-    document.getElementById("budgetInput").value = state.budget;
-    const diff = state.budget - totalCost;
-    document.getElementById("budgetSummary").innerHTML = `
-      <div style="font-size:15px; margin-bottom:6px;">Vybraná jídla: <strong>${state.selectedMealIds.length}</strong></div>
-      <div style="font-size:15px; margin-bottom:6px;">Odhadovaná útrata: <strong>${totalCost.toLocaleString("cs-CZ")} Kč</strong></div>
-      <div style="font-size:15px; color:${diff >= 0 ? "var(--green)" : "var(--red)"};">
-        ${diff >= 0 ? `Zbývá: <strong>${diff.toLocaleString("cs-CZ")} Kč</strong>` : `Přes limit o: <strong>${Math.abs(diff).toLocaleString("cs-CZ")} Kč</strong>`}
-      </div>
+  function renderSettings() {
+    const al = state.allergies.length ? state.allergies.join(", ") : "Žádná";
+    document.getElementById("settingsSummary").innerHTML = `
+      <p style="margin:6px 0;"><strong>👥 Počet lidí:</strong> ${state.people}</p>
+      <p style="margin:6px 0;"><strong>📅 Počet dní:</strong> ${state.days}</p>
+      <p style="margin:6px 0;"><strong>🏬 Obchody:</strong> ${state.stores.join(", ")}</p>
+      <p style="margin:6px 0;"><strong>🚫 Omezení:</strong> ${al}</p>
+      <p style="margin:6px 0;"><strong>💰 Rozpočet:</strong> ${state.budget.toLocaleString("cs-CZ")} Kč</p>
     `;
   }
 
-  renderAll();
+  if (state.setupDone && state.planIds.length > 0) openApp();
+  else openWizard();
 </script>
 </body>
 </html>
