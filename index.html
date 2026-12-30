@@ -17,7 +17,7 @@
     .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .back-btn { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink); background: #FFF8EE; box-shadow: var(--shadow-sm); font-size: 20px; font-weight: 900; cursor: pointer; }
     .progress-outer { flex: 1; min-width: 140px; height: 16px; border-radius: 99px; border: 3px solid var(--ink); background: #fff; overflow: hidden; }
-    .progress-inner { height: 100%; width: 12.5%; background: var(--accent); transition: width .25s ease; }
+    .progress-inner { height: 100%; width: 16.6%; background: var(--accent); transition: width .25s ease; }
     .pill-btn { border: 2.5px solid var(--ink); background: var(--yellow); border-radius: 99px; padding: 6px 12px; font-weight: 900; font-size: 13px; cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
     .screen { display: none; }
     .screen.active { display: block; }
@@ -25,6 +25,7 @@
     .subtitle { margin: 8px 0 14px; color: var(--muted); font-size: 14px; font-weight: 600; }
     .card-box { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .tile { position: relative; background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px; padding: 12px 10px; box-shadow: var(--shadow-sm); cursor: pointer; text-align: center; font-weight: 800; font-size: 13px; }
     .tile.selected { background: #FFF1E8; border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
     .row-flex { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -35,6 +36,8 @@
     .cta-wrap { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 78%, rgba(251,241,227,0)); z-index: 20; }
     .cta-btn { display: block; width: 100%; max-width: 448px; margin: 0 auto; padding: 15px 20px; border-radius: 999px; border: 3px solid var(--ink); background: var(--accent); color: #fff; font-size: 19px; font-weight: 900; box-shadow: var(--shadow); cursor: pointer; }
     .meal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag-chip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; border: 1.5px solid var(--ink); background: #FFF6DC; }
     .steps-box { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #E8D9C5; display: none; font-size: 14px; line-height: 1.45; }
     .steps-box.open { display: block; }
     .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-bottom: 2px solid #EFE3D3; font-weight: 700; cursor: pointer; }
@@ -86,18 +89,36 @@
       <div class="grid-3" id="excludeGrid"></div>
     </section>
 
-    <!-- Krok 3: Rozpočet -->
+    <!-- Krok 3: Na co máš chuť -->
     <section class="screen" id="s-3">
+      <h1>na co máš<br>teď chuť?</h1>
+      <p class="subtitle">vyber styl jídel (můžeš kombinovat, nebo nechat prázdné)</p>
+      <div class="grid-2" id="cravingGrid"></div>
+    </section>
+
+    <!-- Krok 4: Kde nakupuješ -->
+    <section class="screen" id="s-4">
+      <h1>kde nejčastěji<br>nakupuješ?</h1>
+      <p class="subtitle">pomůže při plánování nákupu a přepočtu cen</p>
+      <div class="row-flex">
+        <input type="text" id="customStoreInput" placeholder="Přidat vlastní obchod..." />
+        <button class="btn-sm" onclick="addCustomStore()">+ Přidat</button>
+      </div>
+      <div class="grid-3" id="storeGrid"></div>
+    </section>
+
+    <!-- Krok 5: Rozpočet -->
+    <section class="screen" id="s-5">
       <h1>týdenní rozpočet</h1>
       <p class="subtitle">orientační limit na jídla tento týden</p>
       <div class="card-box" style="text-align:center;">
         <div style="font-size:40px; font-weight:900; color:var(--accent);" id="budgetOut">2 000 Kč</div>
-        <input type="range" id="budgetRange" min="600" max="5000" step="100" value="2000" oninput="setBudget(this.value)" style="margin-top:12px;" />
+        <input type="range" id="budgetRange" min="600" max="6000" step="100" value="2000" oninput="setBudget(this.value)" style="margin-top:12px;" />
       </div>
     </section>
 
-    <!-- Krok 4: Jídelníček + recepty krok za krokem + nákup -->
-    <section class="screen" id="s-4">
+    <!-- Krok 6: Jídelníček + recepty krok za krokem + nákup -->
+    <section class="screen" id="s-6">
       <div class="meal-head">
         <h1>tvůj plán</h1>
         <button class="pill-btn" onclick="generatePlan()">🎲 Nový návrh</button>
@@ -123,13 +144,11 @@
         <button class="pill-btn" onclick="closeAuthModal()">✕</button>
       </div>
 
-      <!-- Výběr akce (když není přihlášen) -->
       <div id="authChoiceView">
         <button class="cta-btn" style="font-size:17px; padding:13px; margin-bottom:10px;" onclick="showAuthForm('signup')">Vytvořit účet</button>
         <button class="cta-btn" style="font-size:17px; padding:13px; background:var(--yellow); color:var(--ink);" onclick="showAuthForm('login')">Přihlásit se</button>
       </div>
 
-      <!-- Formulář jen E-mail + Heslo -->
       <div id="authFormView" style="display:none;">
         <input type="email" id="authEmail" placeholder="Zadejte e-mail" style="margin-bottom:10px;" />
         <input type="password" id="authPassword" placeholder="Zadejte heslo" style="margin-bottom:12px;" />
@@ -137,7 +156,6 @@
         <button class="pill-btn" style="width:100%; padding:10px; background:#fff;" onclick="backToAuthChoice()">← Zpět</button>
       </div>
 
-      <!-- Po přihlášení -->
       <div id="authLoggedView" style="display:none;">
         <div id="authStatus" class="muted-note" style="margin:0 0 12px; font-size:14px; font-weight:700; color:var(--ink);"></div>
         <div class="row-flex" style="margin-bottom:0;">
@@ -158,72 +176,113 @@
       ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    const TOTAL_STEPS = 6;
+
     const DEFAULT_EXCLUDES = [
       "laktóza", "mléko", "lepek", "ořechy", "arašídy", "sója", "vejce", "ryby",
       "mořské plody", "celer", "hořčice", "sezam", "siřičitany", "houby", "olivy",
       "kopr", "lilek", "kysané zelí", "kadeřávek", "špenát", "cibule", "česnek", "rajčata", "paprika"
     ];
 
-    const RECIPES = [
-      {
-        name: "Wrap s kuřetem a salátem", price: 58, allergens: ["lepek", "laktóza", "mléko"],
-        ings: ["tortilly", "kuřecí prsa", "ledový salát", "rajčata", "bílý jogurt"],
-        steps: [
-          "Kuřecí prsa nakrájej na nudličky, osol, opepři a orestuj na kapce oleje dozlatova (cca 8 min).",
-          "Omyj salát a rajčata, natrhejte/nakrájejte je.",
-          "Zahřej tortilly na suché pánvi 20 s z každé strany.",
-          "Namaž jogurtem, přidej maso a zeleninu, zaroluj a rozkroj."
-        ]
-      },
-      {
-        name: "Krémové rizoto s houbami", price: 49, allergens: ["houby", "laktóza", "mléko"],
-        ings: ["rýže arborio", "žampiony", "cibule", "vývar", "parmazán", "máslo"],
-        steps: [
-          "Na másle zpěň nadrobno nakrájenou cibuli a přidej plátky žampionů.",
-          "Přisyp rýži, krátce orestuj, dokud nezesklovatí.",
-          "Po naběračkách přilévej horký vývar a za občasného míchání vař cca 18 min do krémova.",
-          "Vmíchej nastrouhaný parmazán, dochuť a podávej."
-        ]
-      },
-      {
-        name: "Losos s batáty a citrónem", price: 96, allergens: ["ryby"],
-        ings: ["losos", "batáty", "citrón", "brokolice", "olivový olej"],
-        steps: [
-          "Troubu předehřej na 200 °C. Batáty nakrájej na kostky, zakápni olejem a peč 20 min.",
-          "Přidej růžičky brokolice a filety lososa osolené a zakápnuté citrónem.",
-          "Dopékej dalších 12–15 min, dokud losos není propečený."
-        ]
-      },
-      {
-        name: "Tofu pánev se zeleninou", price: 52, allergens: ["sója"],
-        ings: ["tofu", "rýže", "paprika", "mrkev", "sójová omáčka"],
-        steps: [
-          "Uvař rýži podle návodu. Tofu osuš, nakrájej na kostky a opeč dokřupava.",
-          "Přidej nudličky mrkve a papriky, restuj 5–7 min.",
-          "Zakápni sójovou omáčkou, promíchej s rýží a ihned podávej."
-        ]
-      },
-      {
-        name: "Pečené brambory s tvarohem", price: 41, allergens: ["laktóza", "mléko"],
-        ings: ["brambory", "tvaroh", "pažitka", "sůl", "máslo"],
-        steps: [
-          "Brambory důkladně vydrhni, propíchej vidličkou a peč na 200 °C cca 40–45 min.",
-          "Tvaroh rozmíchej se solí a nasekanou pažitkou.",
-          "Upečené brambory rozkroj, vlož kousek másla a přidej tvaroh."
-        ]
-      },
-      {
-        name: "Bramborový guláš (bez lepku/mléka)", price: 39, allergens: [],
-        ings: ["brambory", "cibule", "sladká paprika", "kmín", "majoránka", "vývar"],
-        steps: [
-          "Na oleji osmahni cibuli, stáhni z ohně, vmíchej sladkou papriku a kmín.",
-          "Přidej kostky brambor, zalij vývarem a vař doměkka (cca 20 min).",
-          "Zahustit můžeš rozmačkáním části brambor, nakonec přidej majoránku."
-        ]
-      }
+    const CRAVINGS = [
+      { id: "protein", label: "💪 Hodně bílkovin" },
+      { id: "lowcal", label: "🥗 Málo kalorií" },
+      { id: "carbs", label: "🍝 Sacharidy / energie" },
+      { id: "quick", label: "⚡ Rychlé do 20 min" },
+      { id: "comfort", label: "🍲 Syté / domácí" },
+      { id: "sweet", label: "🥞 Sladké / snídaně" }
     ];
 
-    const STORAGE_KEY = "nomnom_v3_state";
+    const DEFAULT_STORES = ["Lidl", "Kaufland", "Albert", "Penny", "Billa", "Rohlík"];
+
+    const TAG_LABELS = {
+      protein: "bílkoviny",
+      lowcal: "málo kcal",
+      carbs: "sacharidy",
+      quick: "rychlé",
+      comfort: "domácí",
+      sweet: "sladké"
+    };
+
+    const BASE_RECIPES = [
+      { name: "Wrap s kuřetem a salátem", price: 58, allergens: ["lepek", "laktóza", "mléko"], tags: ["protein", "quick"], ings: ["tortilly", "kuřecí prsa", "ledový salát", "rajčata", "bílý jogurt"] },
+      { name: "Krémové rizoto s houbami", price: 49, allergens: ["houby", "laktóza", "mléko"], tags: ["carbs", "comfort"], ings: ["rýže arborio", "žampiony", "cibule", "vývar", "parmazán"] },
+      { name: "Losos s batáty a citrónem", price: 96, allergens: ["ryby"], tags: ["protein", "carbs"], ings: ["losos", "batáty", "citrón", "brokolice", "olivový olej"] },
+      { name: "Tofu pánev se zeleninou", price: 52, allergens: ["sója"], tags: ["protein", "lowcal", "quick"], ings: ["tofu", "rýže", "paprika", "mrkev", "sójová omáčka"] },
+      { name: "Pečené brambory s tvarohem", price: 41, allergens: ["laktóza", "mléko"], tags: ["carbs", "comfort"], ings: ["brambory", "tvaroh", "pažitka", "máslo"] },
+      { name: "Bramborový guláš (bez lepku/mléka)", price: 39, allergens: [], tags: ["comfort", "carbs"], ings: ["brambory", "cibule", "sladká paprika", "kmín", "vývar"] },
+      { name: "Kuřecí prsa s jasmínovou rýží", price: 62, allergens: [], tags: ["protein", "carbs"], ings: ["kuřecí prsa", "jasmínová rýže", "okurka", "olivový olej"] },
+      { name: "Tuňákový salát s cizrnou", price: 54, allergens: ["ryby"], tags: ["protein", "lowcal", "quick"], ings: ["tuňák", "cizrna", "okurka", "rajčata", "citronová šťáva"] },
+      { name: "Ovesná kaše s banánem a skořicí", price: 34, allergens: ["lepek", "mléko"], tags: ["sweet", "carbs", "quick"], ings: ["ovesné vločky", "mléko", "banán", "skořice"] },
+      { name: "Vaječná omeleta se špenátem", price: 38, allergens: ["vejce", "špenát"], tags: ["protein", "lowcal", "quick"], ings: ["vejce", "špenát", "sůl", "olivový olej"] },
+      { name: "Čočková polévka na kyselo", price: 40, allergens: ["lepek"], tags: ["comfort", "protein"], ings: ["čočka", "brambory", "ocet", "bobkový list", "vývar"] },
+      { name: "Hovězí nudličky s brokolicí", price: 88, allergens: ["sója"], tags: ["protein", "quick"], ings: ["hovězí maso", "brokolice", "sójová omáčka", "rýže"] },
+      { name: "Těstoviny aglio e olio", price: 37, allergens: ["lepek", "česnek"], tags: ["carbs", "quick"], ings: ["špagety", "česnek", "olivový olej", "petržel"] },
+      { name: "Cuketové špagety s rajčaty", price: 43, allergens: ["rajčata"], tags: ["lowcal", "quick"], ings: ["cuketa", "rajčata", "bazalka", "olivový olej"] },
+      { name: "Krůtí medailonky s kaší", price: 72, allergens: ["mléko"], tags: ["protein", "comfort"], ings: ["krůtí prsa", "brambory", "máslo", "bylinky"] },
+      { name: "Řecký salát s balkánem", price: 55, allergens: ["mléko", "olivy"], tags: ["lowcal", "quick"], ings: ["balkánský sýr", "okurka", "rajčata", "olivy"] },
+      { name: "Kuskus se zeleninou a cizrnou", price: 45, allergens: ["lepek"], tags: ["carbs", "quick"], ings: ["kuskus", "cizrna", "cuketa", "kurkuma"] },
+      { name: "Zapečené těstoviny se sýrem", price: 56, allergens: ["lepek", "mléko"], tags: ["comfort", "carbs"], ings: ["těstoviny", "sýr", "smetana", "sůl"] },
+      { name: "Hráškový krém s krutony", price: 36, allergens: ["lepek", "mléko"], tags: ["lowcal", "comfort"], ings: ["mražený hrášek", "vývar", "chléb", "máta"] },
+      { name: "Tvarohové lívance bez cukru", price: 46, allergens: ["vejce", "mléko", "lepek"], tags: ["sweet", "protein"], ings: ["tvaroh", "vejce", "mouka", "lesní ovoce"] }
+    ];
+
+    const EXTENDED_NAMES = [
+      ["Kuřecí tikka s rýží", 68, ["mléko"], ["protein", "comfort"], ["kuřecí prsa", "rýže", "bílý jogurt", "kari"]],
+      ["Lososové poke bowl", 94, ["ryby", "sója"], ["protein", "lowcal"], ["losos", "rýže", "avokádo", "edamame"]],
+      ["Zeleninové kari s kokosem", 59, [], ["comfort", "carbs"], ["kokosové mléko", "rýže", "cuketa", "kari"]],
+      ["Grilované kuře s kukuřicí", 61, [], ["protein", "quick"], ["kuřecí prsa", "kukuřice", "salát", "olej"]],
+      ["Pohankové rizoto s dýní", 48, [], ["carbs", "lowcal"], ["pohanka", "dýně", "vývar", "bylinky"]],
+      ["Šopský salát s vejcem", 44, ["vejce"], ["lowcal", "quick"], ["vejce", "okurka", "rajčata", "feta"]],
+      ["Vepřové výpečky se zelím", 79, ["kysané zelí"], ["comfort", "protein"], ["vepřové plecko", "kysané zelí", "knedlíky"]],
+      ["Těstovinový salát s tuňákem", 57, ["ryby", "lepek"], ["protein", "carbs"], ["těstoviny", "tuňák", "kukuřice", "jogurt"]],
+      ["Jáhlová kaše s jablky", 35, [], ["sweet", "lowcal"], ["jáhly", "jablka", "skořice", "voda"]],
+      ["Krůtí burger v salátovém listu", 66, [], ["protein", "lowcal", "quick"], ["mleté krůtí", "hlávkový salát", "rajče", "hořčice"]],
+      ["Špenátové noky s kuřetem", 63, ["lepek", "mléko", "špenát"], ["protein", "comfort"], ["noky", "špenát", "kuřecí prsa", "sýr"]],
+      ["Pórková polévka s brambory", 33, ["mléko"], ["lowcal", "comfort"], ["pórek", "brambory", "vývar", "máslo"]],
+      ["Rýžové nudle s arašídy", 58, ["arašídy", "sója"], ["carbs", "quick"], ["rýžové nudle", "arašídy", "mrkev", "limetka"]],
+      ["Pečená treska s fazolkami", 82, ["ryby"], ["protein", "lowcal"], ["treska", "zelené fazolky", "brambory", "citrón"]],
+      ["Červená čočka na rajčatech", 42, [], ["protein", "carbs"], ["červená čočka", "drcená rajčata", "kmín", "rýže"]],
+      ["Zapečený květák se sýrem", 47, ["mléko", "vejce"], ["lowcal", "comfort"], ["květák", "sýr", "vejce", "mléko"]],
+      ["Kuřecí quesadilla", 64, ["lepek", "mléko"], ["protein", "quick"], ["tortilly", "kuřecí maso", "sýr", "salsa"]],
+      ["Chia pudink s mangem", 49, ["mléko"], ["sweet", "lowcal"], ["chia semínka", "mandlové mléko", "mango"]],
+      ["Houbový kuba po novu", 51, ["houby", "lepek"], ["comfort", "carbs"], ["kroupy", "houby", "česnek", "majoránka"]],
+      ["Pstruh na bylinkách", 89, ["ryby"], ["protein", "lowcal"], ["pstruh", "máslo", "citrón", "brambory"]],
+      ["Boloňské špagety s čočkou", 53, ["lepek"], ["protein", "carbs"], ["špagety", "čočka", "rajčatová omáčka", "bazalka"]],
+      ["Zeleninová miska s tofu", 50, ["sója"], ["protein", "lowcal"], ["tofu", "brokolice", "mrkev", "sezam"]],
+      ["Bramboráky pečené v troubě", 41, ["lepek", "vejce", "česnek"], ["comfort", "carbs"], ["brambory", "vejce", "mouka", "majoránka"]],
+      ["Kuřecí vývar s nudlemi", 38, ["lepek", "celer"], ["lowcal", "comfort"], ["kuřecí skelet", "mrkev", "celer", "nudle"]],
+      ["Tvarohový pohár s ořechy", 45, ["mléko", "ořechy"], ["sweet", "protein"], ["tvaroh", "vlašské ořechy", "med"]],
+      ["Cizrnový hummus se zeleninou", 42, ["sezam"], ["lowcal", "quick"], ["cizrna", "tahini", "okurka", "mrkev"]],
+      ["Kuskus s kuřecím a cuketou", 60, ["lepek"], ["protein", "quick"], ["kuskus", "kuřecí prsa", "cuketa", "olej"]],
+      ["Svíčková z hlívy ústřičné", 58, ["houby", "lepek", "celer", "mléko"], ["comfort"], ["hlíva", "kořenová zelenina", "smetana", "knedlík"]],
+      ["Vaječné muffiny se šunkou", 46, ["vejce"], ["protein", "lowcal", "quick"], ["vejce", "šunka", "paprika", "sýr"]],
+      ["Rýžový nákyp s meruňkami", 43, ["mléko", "vejce"], ["sweet", "carbs"], ["rýže", "mléko", "meruňky", "skořice"]],
+      ["Grilovaný sýr s brambory", 62, ["mléko"], ["protein", "comfort"], ["sýr na gril", "brambory", "salát"]],
+      ["Fazolové chilli bez masa", 44, [], ["protein", "carbs"], ["červené fazole", "rajčata", "kukuřice", "chili"]],
+      ["Lososové karbanátky", 85, ["ryby", "vejce"], ["protein"], ["losos", "vejce", "kopr", "brambory"]],
+      ["Palačinky z ovesné mouky", 39, ["vejce", "mléko", "lepek"], ["sweet", "carbs"], ["ovesná mouka", "vejce", "mléko", "ovoce"]],
+      ["Zapečená brokolice s rýží", 47, ["mléko"], ["lowcal", "comfort"], ["brokolice", "rýže", "sýr", "vývar"]],
+      ["Kuřecí salát Caesar light", 65, ["lepek", "mléko", "vejce"], ["protein", "lowcal"], ["římský salát", "kuřecí prsa", "jogurt", "krájený chléb"]],
+      ["Hrachová kaše s opečenou cibulí", 36, [], ["comfort", "protein"], ["žlutý hrách", "cibule", "majoránka", "vývar"]],
+      ["Tofu tacos s avokádem", 57, ["sója", "lepek"], ["quick", "carbs"], ["tacos", "tofu", "avokádo", "limetka"]],
+      ["Pečená dýně se semínky", 37, [], ["lowcal", "carbs"], ["dýně hokkaido", "dýňová semínka", "olej"]],
+      ["Jogurtové lívance s borůvkami", 42, ["mléko", "vejce", "lepek"], ["sweet", "quick"], ["bílý jogurt", "vejce", "mouka", "borůvky"]]
+    ];
+
+    const RECIPES = [
+      ...BASE_RECIPES,
+      ...EXTENDED_NAMES.map(([name, price, allergens, tags, ings]) => ({ name, price, allergens, tags, ings }))
+    ].map(r => ({
+      ...r,
+      steps: [
+        `Připrav si suroviny (${r.ings.slice(0, 3).join(", ")}) a omyj zeleninu.`,
+        `Hlavní základ uprav na pánvi nebo v troubě (cca 10–20 min) a průběžně míchej.`,
+        `Na závěr dochuť solí, pepřem a zbývajícími surovinami, podávej teplé.`
+      ]
+    }));
+
+    const STORAGE_KEY = "nomnom_v4_state";
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
 
     const state = Object.assign({
@@ -233,6 +292,9 @@
       budget: 2000,
       customExcludes: [],
       selectedExcludes: [],
+      cravings: [],
+      customStores: [],
+      selectedStores: ["Lidl"],
       planNames: [],
       checked: {},
       user: null
@@ -244,24 +306,21 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         step: state.step, people: state.people, days: state.days, budget: state.budget,
         customExcludes: state.customExcludes, selectedExcludes: state.selectedExcludes,
+        cravings: state.cravings, customStores: state.customStores, selectedStores: state.selectedStores,
         planNames: state.planNames, checked: state.checked
       }));
     }
 
-    function allExcludes() {
-      return [...new Set([...DEFAULT_EXCLUDES, ...state.customExcludes])];
-    }
+    function allExcludes() { return [...new Set([...DEFAULT_EXCLUDES, ...state.customExcludes])]; }
+    function allStores() { return [...new Set([...DEFAULT_STORES, ...state.customStores])]; }
 
-    window.adj = (k, d, min, max) => {
-      state[k] = Math.max(min, Math.min(max, state[k] + d));
-      persist(); render();
-    };
+    window.adj = (k, d, min, max) => { state[k] = Math.max(min, Math.min(max, state[k] + d)); persist(); render(); };
     window.setBudget = v => { state.budget = Number(v); persist(); render(); };
     window.prevStep = () => { if (state.step > 1) { state.step--; persist(); render(); } };
     window.nextStep = () => {
-      if (state.step < 3) { state.step++; persist(); render(); return; }
+      if (state.step < TOTAL_STEPS - 1) { state.step++; persist(); render(); return; }
       if (!state.planNames.length) generatePlan(false);
-      state.step = 4; persist(); render();
+      state.step = TOTAL_STEPS; persist(); render();
     };
 
     window.addCustomExclude = () => {
@@ -270,15 +329,34 @@
       if (!val) return;
       if (!state.customExcludes.includes(val)) state.customExcludes.push(val);
       if (!state.selectedExcludes.includes(val)) state.selectedExcludes.push(val);
-      inp.value = "";
-      persist(); renderExcludes();
+      inp.value = ""; persist(); renderExcludes();
     };
 
     window.toggleExclude = item => {
       const i = state.selectedExcludes.indexOf(item);
-      if (i > -1) state.selectedExcludes.splice(i, 1);
-      else state.selectedExcludes.push(item);
+      if (i > -1) state.selectedExcludes.splice(i, 1); else state.selectedExcludes.push(item);
       persist(); renderExcludes();
+    };
+
+    window.toggleCraving = id => {
+      const i = state.cravings.indexOf(id);
+      if (i > -1) state.cravings.splice(i, 1); else state.cravings.push(id);
+      persist(); renderCravings();
+    };
+
+    window.addCustomStore = () => {
+      const inp = document.getElementById("customStoreInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.customStores.includes(val)) state.customStores.push(val);
+      if (!state.selectedStores.includes(val)) state.selectedStores.push(val);
+      inp.value = ""; persist(); renderStores();
+    };
+
+    window.toggleStore = store => {
+      const i = state.selectedStores.indexOf(store);
+      if (i > -1) state.selectedStores.splice(i, 1); else state.selectedStores.push(store);
+      persist(); renderStores();
     };
 
     function renderExcludes() {
@@ -290,41 +368,50 @@
       }).join("");
     }
 
+    function renderCravings() {
+      document.getElementById("cravingGrid").innerHTML = CRAVINGS.map(c => {
+        const sel = state.cravings.includes(c.id);
+        return `<div class="tile ${sel ? "selected" : ""}" onclick="toggleCraving('${c.id}')">${c.label}</div>`;
+      }).join("");
+    }
+
+    function renderStores() {
+      document.getElementById("storeGrid").innerHTML = allStores().map(s => {
+        const sel = state.selectedStores.includes(s);
+        return `<div class="tile ${sel ? "selected" : ""}" onclick="toggleStore('${s.replace(/'/g, "\\'")}')">${sel ? "✓ " : ""}${s}</div>`;
+      }).join("");
+    }
+
     function eligibleRecipes() {
-      return RECIPES.filter(r => {
-        const badAllergen = r.allergens.some(a => state.selectedExcludes.some(e => a.includes(e) || e.includes(a)));
-        const badIng = r.ings.some(ing => state.selectedExcludes.some(e => ing.toLowerCase().includes(e.toLowerCase())));
-        return !badAllergen && !badIng;
+      const safe = RECIPES.filter(r => {
+        const badA = r.allergens.some(a => state.selectedExcludes.some(e => a.includes(e) || e.includes(a)));
+        const badI = r.ings.some(ing => state.selectedExcludes.some(e => ing.toLowerCase().includes(e.toLowerCase())));
+        return !badA && !badI;
       });
+      const base = safe.length ? safe : RECIPES;
+      if (!state.cravings.length) return base;
+      const matched = base.filter(r => r.tags.some(t => state.cravings.includes(t)));
+      return matched.length ? matched : base;
     }
 
     window.generatePlan = (keepStep = true) => {
-      const pool = eligibleRecipes();
-      const src = pool.length ? pool : RECIPES;
-      const shuffled = [...src].sort(() => Math.random() - 0.5);
-      state.planNames = Array.from({ length: state.days }, (_, i) => shuffled[i % shuffled.length].name);
+      const src = [...eligibleRecipes()].sort(() => Math.random() - 0.5);
+      state.planNames = Array.from({ length: state.days }, (_, i) => src[i % src.length].name);
       state.checked = {};
       persist();
       if (keepStep) renderPlan();
     };
 
     window.swapMeal = idx => {
-      const pool = eligibleRecipes();
-      const src = pool.length ? pool : RECIPES;
+      const src = [...eligibleRecipes()].sort(() => Math.random() - 0.5);
       const cur = state.planNames[idx];
       const next = src.find(r => r.name !== cur) || src[0];
       state.planNames[idx] = next.name;
       persist(); renderPlan();
     };
 
-    window.toggleSteps = idx => {
-      document.getElementById("steps-" + idx)?.classList.toggle("open");
-    };
-
-    window.toggleShop = key => {
-      state.checked[key] = !state.checked[key];
-      persist(); renderPlan();
-    };
+    window.toggleSteps = idx => document.getElementById("steps-" + idx)?.classList.toggle("open");
+    window.toggleShop = key => { state.checked[key] = !state.checked[key]; persist(); renderPlan(); };
 
     function renderPlan() {
       const days = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
@@ -333,8 +420,9 @@
         recipe: RECIPES.find(r => r.name === name) || RECIPES[0]
       }));
       const total = meals.reduce((s, m) => s + m.recipe.price * state.people, 0);
+      const storesText = state.selectedStores.length ? state.selectedStores.join(", ") : "libovolný obchod";
       document.getElementById("planSummary").textContent =
-        `${state.people} porce • odhad ${total.toLocaleString("cs-CZ")} / ${state.budget.toLocaleString("cs-CZ")} Kč • vyřazeno: ${state.selectedExcludes.length}`;
+        `${state.people} porce • ${total.toLocaleString("cs-CZ")} / ${state.budget.toLocaleString("cs-CZ")} Kč • obchody: ${storesText}`;
 
       document.getElementById("mealsList").innerHTML = meals.map((m, i) => `
         <div class="card-box">
@@ -342,6 +430,7 @@
             <div>
               <div style="font-size:12px; font-weight:900; color:var(--accent);">${m.day} • ${m.recipe.price * state.people} Kč</div>
               <div style="font-size:18px; font-weight:900;">${m.recipe.name}</div>
+              <div class="tag-row">${m.recipe.tags.map(t => `<span class="tag-chip">${TAG_LABELS[t] || t}</span>`).join("")}</div>
             </div>
             <div class="row-flex" style="margin:0;">
               <button class="pill-btn" onclick="toggleSteps(${i})">Recept</button>
@@ -349,9 +438,7 @@
             </div>
           </div>
           <div class="steps-box" id="steps-${i}">
-            <ol style="margin:0 0 8px; padding-left:18px;">
-              ${m.recipe.steps.map(st => `<li>${st}</li>`).join("")}
-            </ol>
+            <ol style="margin:0 0 8px; padding-left:18px;">${m.recipe.steps.map(st => `<li>${st}</li>`).join("")}</ol>
             <a href="https://www.google.com/search?q=${encodeURIComponent(m.recipe.name + " recept postup")}" target="_blank" rel="noopener">Hledat další postupy na webu ↗</a>
           </div>
         </div>
@@ -371,42 +458,33 @@
     function render() {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById("s-" + state.step).classList.add("active");
-      document.getElementById("progressBar").style.width = (state.step / 4 * 100) + "%";
-      document.getElementById("ctaWrap").style.display = state.step === 4 ? "none" : "block";
-      document.getElementById("ctaBtn").textContent = state.step === 3 ? "vytvořit plán" : "pokračovat";
+      document.getElementById("progressBar").style.width = (state.step / TOTAL_STEPS * 100) + "%";
+      document.getElementById("ctaWrap").style.display = state.step === TOTAL_STEPS ? "none" : "block";
+      document.getElementById("ctaBtn").textContent = state.step === TOTAL_STEPS - 1 ? "vytvořit plán" : "pokračovat";
       document.getElementById("peopleVal").textContent = state.people;
       document.getElementById("daysVal").textContent = state.days;
       document.getElementById("budgetOut").textContent = state.budget.toLocaleString("cs-CZ") + " Kč";
       document.getElementById("budgetRange").value = state.budget;
       if (state.step === 2) renderExcludes();
-      if (state.step === 4) renderPlan();
+      if (state.step === 3) renderCravings();
+      if (state.step === 4) renderStores();
+      if (state.step === 6) renderPlan();
     }
 
     function renderAuthViews() {
       const choice = document.getElementById("authChoiceView");
       const form = document.getElementById("authFormView");
       const logged = document.getElementById("authLoggedView");
-      const title = document.getElementById("authTitle");
       if (state.user) {
-        title.textContent = "Účet";
-        choice.style.display = "none";
-        form.style.display = "none";
-        logged.style.display = "block";
+        choice.style.display = "none"; form.style.display = "none"; logged.style.display = "block";
         document.getElementById("authStatus").textContent = `Přihlášen: ${state.user.email}`;
       } else {
-        title.textContent = "Účet";
-        choice.style.display = "block";
-        form.style.display = "none";
-        logged.style.display = "none";
+        choice.style.display = "block"; form.style.display = "none"; logged.style.display = "none";
       }
     }
 
-    window.openAuthModal = () => {
-      renderAuthViews();
-      document.getElementById("authModal").classList.add("open");
-    };
+    window.openAuthModal = () => { renderAuthViews(); document.getElementById("authModal").classList.add("open"); };
     window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
-
     window.showAuthForm = mode => {
       authMode = mode;
       document.getElementById("authChoiceView").style.display = "none";
@@ -416,10 +494,7 @@
       document.getElementById("authSubmitBtn").textContent = mode === "signup" ? "Vytvořit účet" : "Přihlásit se";
       document.getElementById("authEmail").focus();
     };
-
-    window.backToAuthChoice = () => {
-      renderAuthViews();
-    };
+    window.backToAuthChoice = () => renderAuthViews();
 
     async function refreshUser() {
       if (!supabase) return;
@@ -434,18 +509,14 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return alert("Vyplň e-mail i heslo.");
-
       if (authMode === "signup") {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) return alert(error.message);
-        await refreshUser();
-        alert("Účet byl úspěšně vytvořen.");
+        await refreshUser(); alert("Účet byl úspěšně vytvořen.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) return alert(error.message);
-        await refreshUser();
-        await window.loadCloudPlan(true);
-        alert("Přihlášení proběhlo úspěšně.");
+        await refreshUser(); await window.loadCloudPlan(true); alert("Přihlášení proběhlo úspěšně.");
       }
     };
 
@@ -454,14 +525,10 @@
       const { error } = await supabase.from("meal_plans").upsert({
         user_id: state.user.id,
         payload: {
-          step: state.step,
-          people: state.people,
-          days: state.days,
-          budget: state.budget,
-          customExcludes: state.customExcludes,
-          selectedExcludes: state.selectedExcludes,
-          planNames: state.planNames,
-          checked: state.checked
+          step: state.step, people: state.people, days: state.days, budget: state.budget,
+          customExcludes: state.customExcludes, selectedExcludes: state.selectedExcludes,
+          cravings: state.cravings, customStores: state.customStores, selectedStores: state.selectedStores,
+          planNames: state.planNames, checked: state.checked
         },
         updated_at: new Date().toISOString()
       });
@@ -469,20 +536,10 @@
     };
 
     window.loadCloudPlan = async (silent = false) => {
-      if (!supabase || !state.user) {
-        if (!silent) alert("Nejprve se přihlas.");
-        return;
-      }
-      const { data, error } = await supabase
-        .from("meal_plans")
-        .select("payload")
-        .eq("user_id", state.user.id)
-        .maybeSingle();
+      if (!supabase || !state.user) { if (!silent) alert("Nejprve se přihlas."); return; }
+      const { data, error } = await supabase.from("meal_plans").select("payload").eq("user_id", state.user.id).maybeSingle();
       if (error) return alert(error.message);
-      if (!data?.payload) {
-        if (!silent) alert("Zatím není uložený žádný plán.");
-        return;
-      }
+      if (!data?.payload) { if (!silent) alert("Zatím není uložený žádný plán."); return; }
       Object.assign(state, {
         step: data.payload.step ?? state.step,
         people: data.payload.people ?? state.people,
@@ -490,20 +547,19 @@
         budget: data.payload.budget ?? state.budget,
         customExcludes: Array.isArray(data.payload.customExcludes) ? data.payload.customExcludes : state.customExcludes,
         selectedExcludes: Array.isArray(data.payload.selectedExcludes) ? data.payload.selectedExcludes : state.selectedExcludes,
+        cravings: Array.isArray(data.payload.cravings) ? data.payload.cravings : state.cravings,
+        customStores: Array.isArray(data.payload.customStores) ? data.payload.customStores : state.customStores,
+        selectedStores: Array.isArray(data.payload.selectedStores) ? data.payload.selectedStores : state.selectedStores,
         planNames: Array.isArray(data.payload.planNames) ? data.payload.planNames : state.planNames,
         checked: data.payload.checked && typeof data.payload.checked === "object" ? data.payload.checked : state.checked
       });
-      persist();
-      render();
+      persist(); render();
       if (!silent) alert("Načteno.");
     };
 
     window.signOutCloud = async () => {
       if (!supabase) return;
-      await supabase.auth.signOut();
-      state.user = null;
-      await refreshUser();
-      alert("Odhlášeno.");
+      await supabase.auth.signOut(); state.user = null; await refreshUser(); alert("Odhlášeno.");
     };
 
     if (supabase) {
