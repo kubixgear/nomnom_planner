@@ -24,7 +24,6 @@
     h1 { margin: 0; font-size: 32px; line-height: 1.05; font-weight: 900; }
     .subtitle { margin: 8px 0 14px; color: var(--muted); font-size: 14px; font-weight: 600; }
     .card-box { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tile { position: relative; background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px; padding: 12px 10px; box-shadow: var(--shadow-sm); cursor: pointer; text-align: center; font-weight: 800; font-size: 13px; }
     .tile.selected { background: #FFF1E8; border-color: var(--accent); box-shadow: 0 3px 0 var(--accent); }
@@ -131,9 +130,13 @@
         <button class="btn-sm" style="flex:1; padding:10px;" onclick="signUpEmail()">Registrovat (potvrzovací e-mail)</button>
         <button class="btn-sm" style="flex:1; padding:10px;" onclick="signInEmail()">Přihlásit</button>
       </div>
-      <button class="pill-btn" style="width:100%; margin-top:6px;" onclick="saveCloudPlan()">Uložit plán pod účet</button>
+      <div class="row-flex" style="margin-top:6px;">
+        <button class="pill-btn" style="flex:1; padding:10px;" onclick="saveCloudPlan()">Uložit plán pod účet</button>
+        <button class="pill-btn" style="flex:0.6; padding:10px;" onclick="loadCloudPlan()">Načíst</button>
+        <button class="pill-btn" style="flex:0.6; padding:10px;" onclick="signOutCloud()">Odhlásit</button>
+      </div>
       <div class="muted-note">
-        Pro reálné Google přihlášení a potvrzovací e-mail doplň v kódu <code>SUPABASE_URL</code> a <code>SUPABASE_ANON_KEY</code> a v Supabase nastav Redirect URL na <code>https://kubixgear.github.io/nomnom_planner/</code>.
+        Redirect URL v Supabase: <code>https://kubixgear.github.io/nomnom_planner/</code>.
       </div>
     </div>
   </div>
@@ -141,10 +144,11 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // Volitelné: doplň své klíče ze Supabase projektu
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
-    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY) ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const SUPABASE_URL = "https://urwmaifjvioacuenxkhd.supabase.co";
+    const SUPABASE_ANON_KEY = "TVUJ_PUBLISHABLE_KEY";
+    const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith("TVUJ_"))
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
     const DEFAULT_EXCLUDES = [
       "laktóza", "mléko", "lepek", "ořechy", "arašídy", "sója", "vejce", "ryby",
@@ -368,7 +372,6 @@
       if (state.step === 4) renderPlan();
     }
 
-    // Auth / Cloud (Supabase)
     window.openAuthModal = () => document.getElementById("authModal").classList.add("open");
     window.closeAuthModal = () => document.getElementById("authModal").classList.remove("open");
 
@@ -377,38 +380,109 @@
       const { data } = await supabase.auth.getUser();
       state.user = data?.user || null;
       document.getElementById("accountPill").textContent = state.user ? state.user.email.split("@")[0] : "Účet";
-      document.getElementById("authStatus").textContent = state.user ? `Přihlášen: ${state.user.email}` : "Připojeno ke cloudu, nepřihlášen";
+      document.getElementById("authStatus").textContent = state.user
+        ? `Přihlášen: ${state.user.email}`
+        : "Připojeno ke cloudu, nepřihlášen";
     }
 
     window.signInGoogle = async () => {
-      if (!supabase) return alert("Nejprve doplň SUPABASE_URL a SUPABASE_ANON_KEY.");
-      await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.href } });
+      if (!supabase) return alert("Doplň SUPABASE_PUBLISHABLE_KEY (anon key) v kódu.");
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: "https://kubixgear.github.io/nomnom_planner/" }
+      });
+      if (error) alert(error.message);
     };
+
     window.signUpEmail = async () => {
-      if (!supabase) return alert("Nejprve doplň SUPABASE_URL a SUPABASE_ANON_KEY.");
+      if (!supabase) return alert("Doplň SUPABASE_PUBLISHABLE_KEY (anon key) v kódu.");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href } });
+      const { error } = await supabase.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: "https://kubixgear.github.io/nomnom_planner/" }
+      });
       alert(error ? error.message : "Registrace odeslána — zkontroluj potvrzovací e-mail.");
     };
+
     window.signInEmail = async () => {
-      if (!supabase) return alert("Nejprve doplň SUPABASE_URL a SUPABASE_ANON_KEY.");
+      if (!supabase) return alert("Doplň SUPABASE_PUBLISHABLE_KEY (anon key) v kódu.");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      alert(error ? error.message : "Přihlášeno.");
-      refreshUser();
+      if (error) return alert(error.message);
+      await refreshUser();
+      await window.loadCloudPlan(true);
+      alert("Přihlášeno.");
     };
+
     window.saveCloudPlan = async () => {
-      if (!supabase || !state.user) return alert("Přihlas se přes Google nebo e-mail.");
+      if (!supabase || !state.user) return alert("Nejprve se přihlas přes Google nebo e-mail.");
       const { error } = await supabase.from("meal_plans").upsert({
         user_id: state.user.id,
-        payload: { people: state.people, days: state.days, budget: state.budget, selectedExcludes: state.selectedExcludes, planNames: state.planNames, checked: state.checked }
+        payload: {
+          step: state.step,
+          people: state.people,
+          days: state.days,
+          budget: state.budget,
+          customExcludes: state.customExcludes,
+          selectedExcludes: state.selectedExcludes,
+          planNames: state.planNames,
+          checked: state.checked
+        },
+        updated_at: new Date().toISOString()
       });
       alert(error ? error.message : "Plán uložen pod tvůj účet.");
     };
 
-    refreshUser();
+    window.loadCloudPlan = async (silent = false) => {
+      if (!supabase || !state.user) {
+        if (!silent) alert("Nejprve se přihlas přes Google nebo e-mail.");
+        return;
+      }
+      const { data, error } = await supabase
+        .from("meal_plans")
+        .select("payload")
+        .eq("user_id", state.user.id)
+        .maybeSingle();
+      if (error) return alert(error.message);
+      if (!data?.payload) {
+        if (!silent) alert("Pod tímto účtem zatím není uložený žádný plán.");
+        return;
+      }
+      Object.assign(state, {
+        step: data.payload.step ?? state.step,
+        people: data.payload.people ?? state.people,
+        days: data.payload.days ?? state.days,
+        budget: data.payload.budget ?? state.budget,
+        customExcludes: Array.isArray(data.payload.customExcludes) ? data.payload.customExcludes : state.customExcludes,
+        selectedExcludes: Array.isArray(data.payload.selectedExcludes) ? data.payload.selectedExcludes : state.selectedExcludes,
+        planNames: Array.isArray(data.payload.planNames) ? data.payload.planNames : state.planNames,
+        checked: data.payload.checked && typeof data.payload.checked === "object" ? data.payload.checked : state.checked
+      });
+      persist();
+      render();
+      if (!silent) alert("Plán načten z účtu.");
+    };
+
+    window.signOutCloud = async () => {
+      if (!supabase) return;
+      await supabase.auth.signOut();
+      state.user = null;
+      await refreshUser();
+      alert("Odhlášeno.");
+    };
+
+    if (supabase) {
+      supabase.auth.onAuthStateChange(async (_event, session) => {
+        state.user = session?.user || null;
+        await refreshUser();
+        if (state.user) await window.loadCloudPlan(true);
+      });
+    }
+
+    await refreshUser();
+    if (state.user) await window.loadCloudPlan(true);
     render();
   </script>
 </body>
